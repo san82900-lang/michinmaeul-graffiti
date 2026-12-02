@@ -49,6 +49,13 @@
     .action{background:var(--yellow);color:var(--ink);box-shadow:2px 2px var(--plum)}
     .secondary{background:#f3d5e8;color:var(--ink)}
     .controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:8px;background:var(--plum)}
+    .deadline{grid-column:1/-1;display:flex;align-items:center;gap:9px;color:#fff1ce;font-size:14px}
+    .deadline progress{flex:1;height:9px;appearance:none;border:0;background:#644a6a;accent-color:var(--yellow)}
+    .deadline progress::-webkit-progress-bar{background:#644a6a}
+    .deadline progress::-webkit-progress-value{background:var(--yellow)}
+    .deadline progress::-moz-progress-bar{background:var(--yellow)}
+    .deadline progress.low::-webkit-progress-value{background:#ff8583}
+    .deadline progress.low::-moz-progress-bar{background:#ff8583}
     .hold{min-height:52px;touch-action:none;-webkit-tap-highlight-color:transparent;border:1.5px solid #f5ce66;border-radius:3px;color:var(--ink);background:#ffdb45;font-weight:790;letter-spacing:.02em}
     .hold[aria-pressed="true"]{background:#ffd9e8;border-color:#ffd9e8;color:#431937}
     .hold:disabled{background:#ecd59d;color:#4d394b;cursor:default}
@@ -91,7 +98,7 @@
         <div class="overlay" id="overlay">
           <div class="notice">
             <strong id="result-title">손가락으로 낙서하기</strong>
-            <p id="result-line">누르면 그리고, 떼면 멈춰요.<br>진짜 벽을 칠하면 그 판이 끝나요.</p>
+            <p id="result-line">누르면 낙서하고 시간이 차요.<br>진짜 벽 앞에선 손을 떼세요.</p>
             <div class="actions">
               <button class="action" id="start" type="button">시작</button>
               <button class="secondary" id="share" type="button" hidden>점수 공유</button>
@@ -100,12 +107,13 @@
         </div>
       </div>
       <div class="controls">
+        <div class="deadline"><label for="timer">낙서 시간</label><progress id="timer" max="3" value="3"></progress></div>
         <button class="hold" id="hold" type="button" aria-pressed="false" disabled>꾹 눌러 낙서</button>
         <button class="secondary finish" id="finish" type="button" hidden>판 끝내기</button>
       </div>
     </section>
     <div class="help">
-      <span>한 칸의 절반 이상을 칠하면 연속 보너스</span>
+      <span>3초간 낙서하지 않으면 끝 · 한 칸의 절반을 칠하면 보너스</span>
       <span>키보드 <kbd>Space</kbd>로 낙서</span>
     </div>
     <details id="archive">
@@ -119,6 +127,7 @@
   </main>
   <script id="engine">
     const STORAGE_KEY = 'michinmaeul.gabyeok.v1';
+    const TIME_LIMIT = 3;
     const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
     function kstDay(time = Date.now()) {
@@ -144,12 +153,14 @@
         this.index = 0;
         this.bestPanel = null;
         this.crashed = false;
+        this.remaining = TIME_LIMIT;
+        this.expired = false;
         this.extend(1400);
       }
 
       get score() { return Math.floor(this.points); }
       get active() { return this.panels[this.index]; }
-      get speed() { return Math.min(510, 172 + (this.position - 65) * .028); }
+      get speed() { return Math.min(660, 207 + (this.position - 65) * .055); }
 
       extend(limit) {
         let end = this.panels.at(-1)?.end ?? 0;
@@ -158,16 +169,23 @@
           const safe = index % 2 === 0;
           const hard = clamp((index - 4) / 28, 0, 1);
           const random = this.random();
-          const width = index === 0 ? 410 : safe ? 248 + random * 220 - hard * 66 : 82 + random * 115;
+          const narrow = index >= 8 && index % 6 === 2;
+          const width = index === 0 ? 410 : !safe ? 112 + random * 148 : narrow ? 120 + random * 80 : 230 + random * 193 - hard * 75;
           const kind = !safe ? 'wall' : index > 0 && index % 4 === 2 ? 'floor' : 'paper';
-          this.panels.push({ start: end, end: end + width, width, safe, kind, index, painted: 0, strokes: [] });
+          this.panels.push({ start: end, end: end + width, width, safe, kind, index, painted: 0, strokes: [], stamps: [], stampAt: 0 });
           end += width;
         }
       }
 
       step(seconds, ink, height) {
-        if (this.crashed) return;
-        const target = this.position + this.speed * seconds;
+        if (this.crashed || this.expired) return;
+        const speed = this.speed;
+        const elapsed = ink ? seconds : Math.min(seconds, this.remaining);
+        const target = this.position + speed * elapsed;
+        if (!ink) {
+          this.remaining = Math.max(0, this.remaining - seconds);
+          this.expired = this.remaining <= 0;
+        }
         this.extend(target + 1100);
         while (this.position < target) {
           const panel = this.active;
@@ -180,7 +198,14 @@
             const length = edge - this.position;
             const curve = (x) => clamp(height + Math.sin(x * .047) * .055 + Math.sin(x * .094) * .017, .15, .85);
             panel.strokes.push([this.position - panel.start, edge - panel.start, curve(this.position), curve(edge)]);
+            let nextStamp = Math.max(this.position - panel.start, panel.stampAt);
+            while (nextStamp < edge - panel.start) {
+              panel.stamps.push([nextStamp, curve(panel.start + nextStamp)]);
+              nextStamp += 22;
+            }
+            panel.stampAt = nextStamp;
             panel.painted += length;
+            this.remaining = Math.min(TIME_LIMIT, this.remaining + length / speed * 1.7);
             this.points += length * (.21 + .055 * this.combo);
             if (!this.bestPanel || panel.painted > this.bestPanel.painted) this.bestPanel = panel;
           }
@@ -202,10 +227,10 @@
       }
     }
 
-    function saveRound(record, day, score, thumbnail, place) {
-      const best = Math.max(record.daily[day] ?? 0, score);
+    function saveRound(record, day, score, thumbnail, place, key = day) {
+      const best = Math.max(record.daily[key] ?? 0, score);
       if (score <= 0) return { record, best };
-      const daily = Object.fromEntries(Object.entries({ ...record.daily, [day]: best }).sort().slice(-60));
+      const daily = Object.fromEntries(Object.entries({ ...record.daily, [key]: best }).sort().slice(-60));
       const drawings = thumbnail ? [{ day, score, thumbnail, place }, ...record.drawings].slice(0, 8) : record.drawings;
       const places = place ? [...new Set([...(record.places ?? []), place])] : record.places ?? [];
       return { record: { daily, total: record.total + score, drawings, places }, best };
@@ -216,6 +241,7 @@
     const canvas = el('board');
     const ctx = canvas.getContext('2d');
     const day = kstDay();
+    const courseRecord = 'v2:' + day;
     const fmt = new Intl.NumberFormat('ko-KR');
     const rooms = ['마을 입구', '오늘의 느낌', '미친도서관', '지우카드 비밀교실', '침대에서 왈왈하기', '안녕카페', '쉼터', '폭발하는 우체통', '미친마을회관'];
     const room = (panel) => Math.floor(panel.index / 2) % rooms.length;
@@ -250,8 +276,16 @@
         lastShownScore = run.score;
         el('score').textContent = fmt.format(run.score);
       }
-      el('best').textContent = fmt.format(record.daily[day] ?? 0);
+      el('best').textContent = fmt.format(record.daily[courseRecord] ?? 0);
       el('total').textContent = fmt.format(record.total);
+      updateTimer();
+    }
+
+    function updateTimer() {
+      const meter = el('timer');
+      const display = Math.round(Math.max(0, run.remaining) * 20) / 20;
+      if (meter.value !== display) meter.value = display;
+      meter.classList.toggle('low', run.remaining < .85);
     }
 
     function updateArchive() {
@@ -294,24 +328,61 @@
         paintMaterial(g, panel, w, h);
         g.restore();
       }
-      if (!panel.strokes.length) return;
+      if (!panel.stamps.length && !panel.strokes.length) return;
       g.save();
       g.beginPath();
       g.rect(x, top, w, h);
       g.clip();
-      g.lineJoin = g.lineCap = 'round';
-      g.beginPath();
       const scale = w / panel.width;
-      for (const [from, to, y0, y1] of panel.strokes) {
-        g.moveTo(x + from * scale, top + y0 * h);
-        g.lineTo(x + to * scale, top + y1 * h);
+      const mode = room(panel) % 5;
+      if (mode === 0 || mode === 3) {
+        g.lineJoin = g.lineCap = 'round';
+        g.beginPath();
+        for (const [from, to, y0, y1] of panel.strokes) {
+          g.moveTo(x + from * scale, top + y0 * h);
+          g.lineTo(x + to * scale, top + y1 * h);
+        }
+        g.lineWidth = Math.max(3, h * .023);
+        g.strokeStyle = mode === 0 ? '#6142bb' : '#a52f60';
+        g.stroke();
       }
-      g.lineWidth = Math.max(6, h * .049);
-      g.strokeStyle = '#fff1a8';
-      g.stroke();
-      g.lineWidth = Math.max(3, h * .025);
-      g.strokeStyle = ink;
-      g.stroke();
+      const size = Math.max(.44, Math.min(h / 250, scale * .98));
+      for (const [index, [dx, dy]] of panel.stamps.entries()) {
+        paintStamp(g, x + dx * scale, top + dy * h, size, mode, index);
+      }
+      g.restore();
+    }
+
+    function paintStamp(g, x, y, size, mode, index) {
+      const fill = ['#ffe451', '#fd839f', '#93b5ff', '#9dc683', '#ff995c'][index % 5];
+      g.save();
+      g.translate(x, y);
+      g.rotate((index % 5 - 2) * .19);
+      g.scale(size, size);
+      g.lineJoin = g.lineCap = 'round';
+      if (mode === 0) {
+        mark(g, [[0,-12],[3,-4],[10,-6],[6,1],[11,7],[3,6],[0,13],[-4,6],[-11,8],[-6,1],[-11,-5],[-4,-4]], '#532e78', 1.7, fill);
+      } else if (mode === 1) {
+        spot(g, 0, 0, 9.3 - index % 3, fill);
+        const spiral = Array.from({ length: 18 }, (_, j) => {
+          const angle = j * .57;
+          const radius = .56 * j;
+          return [Math.cos(angle) * radius, Math.sin(angle) * radius];
+        });
+        mark(g, spiral, '#543367', 1.6);
+        spot(g, -8, 9, 1.6, '#543367');
+      } else if (mode === 2) {
+        box(g, -8, -8, 16, 16, fill, '#493459');
+        box(g, -8, -8, 8, 8, '#493459', null);
+        box(g, 0, 0, 8, 8, '#493459', null);
+      } else if (mode === 3) {
+        mark(g, [[-10,-5],[-6,-10],[0,-6],[6,-10],[10,-5],[7,0],[0,9],[-7,0]], '#732b50', 1.6, fill);
+        mark(g, [[-9, 8], [-11, 11]], '#732b50', 1.4);
+      } else {
+        mark(g, [[-9,-9],[9,-7],[7,9],[-8,7]], '#503475', 1.5, fill);
+        mark(g, [[-5,3],[-3,-3],[0,1],[5,-3]], '#503475', 1.6);
+        box(g, -3, -10, 7, 4, '#fff5b6cc', null);
+      }
       g.restore();
     }
 
@@ -604,7 +675,7 @@
       key = false;
       newestScore = run.score;
       const place = run.bestPanel ? rooms[room(run.bestPanel)] : undefined;
-      const saved = saveRound(record, day, run.score, run.score > 0 ? thumbnail() : null, place);
+      const saved = saveRound(record, day, run.score, run.score > 0 ? thumbnail() : null, place, courseRecord);
       record = saved.record;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(record)); }
       catch { storageFailed = true; }
@@ -613,7 +684,7 @@
       el('hold').disabled = true;
       el('hold').setAttribute('aria-pressed', 'false');
       el('finish').hidden = true;
-      el('result-title').textContent = reason === 'wall' ? '진짜 벽에 그렸어요!' : '이번 낙서 끝';
+      el('result-title').textContent = reason === 'wall' ? '진짜 벽에 그렸어요!' : reason === 'time' ? '낙서 시간이 끝났어요!' : '이번 낙서 끝';
       el('result-line').textContent = fmt.format(newestScore) + '점 · 오늘 최고 ' + fmt.format(saved.best) + '점' + (storageFailed ? ' · 이번 탭에서만 저장됨' : '');
       el('start').textContent = '다시 하기';
       el('share').hidden = newestScore === 0 || !(navigator.share || navigator.clipboard?.writeText);
@@ -629,11 +700,13 @@
       lastTime = now;
       run.step(delta, pointer !== null || key, height);
       if (run.crashed) finish('wall');
+      else if (run.expired) finish('time');
     }
 
     function tick(now) {
       advance(now);
       if (state === 'running') {
+        updateTimer();
         if (lastShownScore !== run.score) {
           lastShownScore = run.score;
           el('score').textContent = fmt.format(run.score);
