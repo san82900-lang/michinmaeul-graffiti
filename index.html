@@ -4,59 +4,67 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="미친마을의 가벽과 장판에만 낙서를 남기는 한 손 게임.">
-  <meta name="theme-color" content="#1c211e">
+  <meta name="theme-color" content="#fbefcf">
   <title>가벽에만 낙서하세요 · 미친마을</title>
   <style>
-    :root{color-scheme:dark;--base:#1c211e;--line:#455146;--ink:#f2f0e7;--muted:#c1c8bb;--lime:#e1fc72;--pink:#ff9bbc;--panel:#292f29}
+    :root{color-scheme:light;--base:#fbefcf;--line:#332736;--ink:#28202c;--muted:#5c4759;--yellow:#ffe44c;--red:#db242d;--plum:#31233c;--panel:#fff7e6}
     *{box-sizing:border-box}
-    body{margin:0;background:radial-gradient(ellipse at 3% 0%,#333d2d 0,transparent 46%),var(--base);color:var(--ink);font:16px/1.55 "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+    body{margin:0;background:radial-gradient(ellipse at 78% 7%,#f8c8bd70 0,transparent 43%),radial-gradient(#a2515626 .6px,transparent .8px) 0 0/6px 6px,var(--base);color:var(--ink);font:16px/1.55 "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
     button{font:inherit;cursor:pointer}
-    button:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+    button:focus-visible,summary:focus-visible{outline:3px solid #3265c7;outline-offset:3px}
     button[hidden],[hidden]{display:none!important}
     .shell{max-width:930px;margin:auto;padding:clamp(18px,4vw,46px) clamp(14px,3.8vw,30px) max(26px,env(safe-area-inset-bottom))}
-    header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:11px}
-    .brand{font-size:15px;letter-spacing:.13em;font-weight:800}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 2px 10px}
+    .brand{padding:3px 9px;background:var(--yellow);border:1.5px solid var(--line);box-shadow:2px 2px var(--plum);font-size:15px;letter-spacing:.09em;font-weight:800;transform:rotate(-2deg)}
     .date{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
-    .intro{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:21px 0 19px}
-    h1{font-size:clamp(2.08rem,6vw,4rem);letter-spacing:-.065em;line-height:1.02;margin:0;font-weight:820}
-    h1 span{display:inline-block;color:var(--lime)}
-    .intro p{font-size:15px;line-height:1.5;margin:0 0 2px;color:var(--muted);flex:none}
-    .game{overflow:hidden;border:1px solid #667064;border-radius:12px;background:#171b18}
-    .scorebar{display:grid;grid-template-columns:repeat(3,1fr);margin:0;background:var(--panel);border-bottom:1px solid var(--line)}
+    .intro{position:relative;isolation:isolate;display:flex;align-items:end;justify-content:space-between;gap:14px;margin:8px 0 16px;padding:18px 21px 21px;color:#fff9e5;background:#bd202c;border:2px solid var(--line);box-shadow:4px 4px var(--plum)}
+    .intro::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(166deg,#f4604f55 0 2px,transparent 3px 12px);clip-path:polygon(68% 0,100% 0,100% 100%,83% 100%)}
+    .intro::after{content:"";position:absolute;right:4%;bottom:-7px;width:75px;height:13px;background:var(--yellow);transform:rotate(-7deg);clip-path:polygon(4% 8%,98% 0,96% 93%,2% 100%)}
+    h1{font-size:clamp(2rem,6vw,3.72rem);letter-spacing:-.066em;line-height:1.07;margin:0;font-weight:840}
+    h1 span{display:inline-block;color:var(--yellow)}
+    .intro p{font-size:15px;line-height:1.5;margin:0 0 2px;color:#fff9e5;flex:none}
+    .game{overflow:hidden;border:2px solid var(--line);box-shadow:4px 4px var(--plum);background:var(--plum)}
+    .game,.game *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+    .scorebar{display:grid;grid-template-columns:repeat(3,1fr);margin:0;background:var(--panel);border-bottom:2px solid var(--line)}
     .scorebar div{padding:9px clamp(10px,2vw,19px) 10px;min-width:0}
-    .scorebar div+div{border-left:1px solid var(--line)}
+    .scorebar div+div{border-left:1px dashed #997d8d}
     dt{color:var(--muted);font-size:14px}
     dd{margin:0;font-weight:760;font-size:clamp(1.16rem,4vw,1.62rem);line-height:1.23;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-    .scorebar div:first-child dd{color:var(--lime)}
-    .board{position:relative;overflow:hidden;background:#adb398;isolation:isolate}
-    canvas#board{display:block;width:100%;height:clamp(235px,42vw,356px);touch-action:none;user-select:none;cursor:crosshair}
-    .signal{position:absolute;z-index:2;left:12px;top:11px;padding:4px 10px 5px;border:1px solid #272c20;border-radius:4px;background:var(--lime);color:#16200c;font-size:14px;font-weight:780;pointer-events:none}
-    .signal.danger{background:var(--pink);color:#381422}
-    .overlay{position:absolute;z-index:3;inset:0;display:grid;place-items:center;padding:15px;background:#181d1882;text-align:center}
-    .notice{display:grid;justify-items:center;gap:9px;width:min(100%,365px);padding:15px 17px 17px;background:#1d241dee;border:1px solid #a0aa8c;border-radius:8px}
+    .scorebar div:first-child{background:#ffea76}
+    .scorebar div:first-child dd{color:#642831}
+    .board{position:relative;overflow:hidden;background:#463246;isolation:isolate}
+    canvas#board{display:block;width:100%;height:clamp(235px,42vw,356px);touch-action:none;-webkit-tap-highlight-color:transparent;cursor:crosshair}
+    .signal,.place{position:absolute;z-index:2;top:9px;pointer-events:none;font-size:14px;font-weight:750}
+    .signal{left:9px;padding:4px 9px;border:1.5px solid var(--line);box-shadow:2px 2px var(--plum);background:var(--yellow);color:var(--ink)}
+    .signal.danger{background:#ffbcb8;color:#591929}
+    .signal.soon{background:#f9a55f;color:#492631}
+    .place{right:9px;padding:4px 8px;border:1px solid #ebd495;color:#fff5d8;background:#31233cec}
+    .overlay{position:absolute;z-index:3;inset:0;display:grid;place-items:center;padding:15px;background:#281d3c55;text-align:center}
+    .notice{position:relative;display:grid;justify-items:center;gap:9px;width:min(100%,345px);padding:16px 17px 17px;background:var(--panel);border:2px solid var(--line);box-shadow:5px 5px var(--plum);transform:rotate(-1.2deg)}
+    .notice::before{content:"";position:absolute;top:-7px;left:calc(50% - 23px);width:46px;height:12px;background:#ffe35ecf;transform:rotate(6deg)}
     .notice strong{font-size:clamp(1.45rem,5vw,2.1rem);letter-spacing:-.04em;line-height:1.16}
     .notice p{margin:0;color:var(--muted);font-size:15px}
     .actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-    .action,.secondary{min-height:44px;border:1px solid transparent;border-radius:6px;padding:7px 17px;font-weight:750}
-    .action{background:var(--lime);color:#222b15}
-    .secondary{background:#313b31;border-color:#72816e;color:var(--ink)}
-    .controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:10px;background:var(--panel)}
-    .hold{min-height:52px;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid #83917a;border-radius:6px;color:var(--ink);background:#394538;font-weight:780;letter-spacing:.015em}
-    .hold[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:#242d15}
-    .hold:disabled{color:#e0e5d8;opacity:.72;cursor:default}
+    .action,.secondary{min-height:44px;border:1.5px solid var(--line);border-radius:3px;padding:7px 16px;font-weight:750}
+    .action{background:var(--yellow);color:var(--ink);box-shadow:2px 2px var(--plum)}
+    .secondary{background:#f3d5e8;color:var(--ink)}
+    .controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:8px;background:var(--plum)}
+    .hold{min-height:52px;touch-action:none;-webkit-tap-highlight-color:transparent;border:1.5px solid #f5ce66;border-radius:3px;color:var(--ink);background:#ffdb45;font-weight:790;letter-spacing:.02em}
+    .hold[aria-pressed="true"]{background:#ffd9e8;border-color:#ffd9e8;color:#431937}
+    .hold:disabled{background:#ecd59d;color:#4d394b;cursor:default}
     .finish{padding:6px 12px}
-    .help{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:9px 1px 0}
+    .help{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:13px 1px 0}
     .help span:first-child{color:var(--ink)}
     details{margin-top:17px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
     summary{padding:10px 1px;cursor:pointer;font-weight:720;min-height:44px}
     .entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:9px;padding:0 0 12px;margin:0;list-style:none}
-    .entries li{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+    .entries li{min-width:0;background:var(--panel);border:1px solid var(--line);box-shadow:2px 2px var(--plum);overflow:hidden}
     .entries img{width:100%;aspect-ratio:2/1;object-fit:cover;display:block;background:#979b82}
     .entries p{margin:0;padding:7px 9px;font-size:14px;color:var(--muted)}
     .empty{margin:0 0 12px;color:var(--muted);font-size:14px}
     footer{margin-top:12px;color:var(--muted);font-size:13px}
     .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-    @media(max-width:560px){.intro{display:block;margin:16px 0 14px}.intro p{margin-top:7px}.game{border-radius:8px}.help{gap:2px 10px}.notice{padding:13px 10px}.intro p,.help{font-size:14px}}
+    @media(max-width:560px){.intro{display:block;margin:5px 0 14px;padding:12px 12px 14px}.intro p{margin-top:5px}.help{gap:2px 10px}.notice{padding:13px 10px}.intro p,.help{font-size:14px}}
     @media(max-height:560px) and (orientation:landscape){canvas#board{height:205px}.shell{padding-top:10px}.intro{margin:8px 0 10px}h1{font-size:2rem}.intro p{font-size:14px}}
   </style>
 </head>
@@ -79,6 +87,7 @@
       <div class="board">
         <canvas id="board" aria-label="가벽과 장판이 오른쪽에서 왼쪽으로 움직이는 낙서판"></canvas>
         <div class="signal" id="signal" aria-hidden="true">낙서 가능</div>
+        <div class="place" id="place" aria-hidden="true">마을 입구</div>
         <div class="overlay" id="overlay">
           <div class="notice">
             <strong id="result-title">손가락으로 낙서하기</strong>
@@ -101,10 +110,11 @@
     </div>
     <details id="archive">
       <summary id="archive-title">낙서 기록</summary>
+      <p class="empty" id="collection" hidden></p>
       <p class="empty" id="empty">첫 낙서를 남겨보세요.</p>
       <ul class="entries" id="entries"></ul>
     </details>
-    <footer>제작 Codex · 〈미친마을 사용설명서〉에서 착안</footer>
+    <footer>제작 Codex · 〈미친마을〉 포스터와 사용설명서를 바탕으로 새로 그린 풍경</footer>
     <div class="visually-hidden" role="status" id="announcement"></div>
   </main>
   <script id="engine">
@@ -192,12 +202,13 @@
       }
     }
 
-    function saveRound(record, day, score, thumbnail) {
+    function saveRound(record, day, score, thumbnail, place) {
       const best = Math.max(record.daily[day] ?? 0, score);
       if (score <= 0) return { record, best };
       const daily = Object.fromEntries(Object.entries({ ...record.daily, [day]: best }).sort().slice(-60));
-      const drawings = thumbnail ? [{ day, score, thumbnail }, ...record.drawings].slice(0, 8) : record.drawings;
-      return { record: { daily, total: record.total + score, drawings }, best };
+      const drawings = thumbnail ? [{ day, score, thumbnail, place }, ...record.drawings].slice(0, 8) : record.drawings;
+      const places = place ? [...new Set([...(record.places ?? []), place])] : record.places ?? [];
+      return { record: { daily, total: record.total + score, drawings, places }, best };
     }
   </script>
   <script id="game">
@@ -206,8 +217,10 @@
     const ctx = canvas.getContext('2d');
     const day = kstDay();
     const fmt = new Intl.NumberFormat('ko-KR');
-    const colors = { paper: '#dfdfad', floor: '#8e9d77', wall: '#a99091' };
-    const pen = '#41358b';
+    const rooms = ['마을 입구', '오늘의 느낌', '미친도서관', '지우카드 비밀교실', '침대에서 왈왈하기', '안녕카페', '쉼터', '폭발하는 우체통', '미친마을회관'];
+    const room = (panel) => Math.floor(panel.index / 2) % rooms.length;
+    const ink = '#3f29a2';
+    const art = new WeakMap();
     let record = loadRecord();
     let run = new Run(day);
     let state = 'ready';
@@ -219,6 +232,7 @@
     let animation = 0;
     let newestScore = 0;
     let previousStatus = '';
+    let previousPlace = '';
     let lastShownScore = -1;
     let storageFailed = false;
     el('course-date').textContent = '오늘의 길 ' + day.slice(5).replace('-', '.');
@@ -244,6 +258,9 @@
       el('entries').replaceChildren();
       el('archive-title').textContent = '낙서 기록 · ' + record.drawings.length;
       el('empty').hidden = record.drawings.length > 0;
+      const collected = (record.places ?? []).filter((place) => rooms.includes(place));
+      el('collection').hidden = collected.length === 0;
+      el('collection').textContent = '낙서를 남긴 공간 ' + collected.length + ' / ' + rooms.length;
       for (const drawing of record.drawings) {
         if (!drawing.thumbnail?.startsWith('data:image/png;base64,')) continue;
         const item = document.createElement('li');
@@ -252,104 +269,251 @@
         image.src = drawing.thumbnail;
         image.alt = '가벽에 남긴 낙서';
         caption.textContent = drawing.day + ' · ' + fmt.format(drawing.score) + '점';
+        if (typeof drawing.place === 'string') caption.append(document.createElement('br'), drawing.place);
         item.append(image, caption);
         el('entries').append(item);
       }
     }
 
     function paintPanel(g, panel, x, top, h, w, details = true) {
-      g.fillStyle = colors[panel.kind];
-      g.fillRect(x, top, w + .5, h);
+      if (details) {
+        let layer = art.get(panel);
+        if (!layer) {
+          layer = document.createElement('canvas');
+          layer.width = Math.ceil(w * 1.4);
+          layer.height = Math.ceil(h * 1.4);
+          const layerContext = layer.getContext('2d');
+          layerContext.scale(layer.width / w, layer.height / h);
+          paintMaterial(layerContext, panel, w, h);
+          art.set(panel, layer);
+        }
+        g.drawImage(layer, x, top, w + .34, h);
+      } else {
+        g.save();
+        g.translate(x, top);
+        paintMaterial(g, panel, w, h);
+        g.restore();
+      }
+      if (!panel.strokes.length) return;
       g.save();
       g.beginPath();
       g.rect(x, top, w, h);
       g.clip();
-      const falloff = g.createLinearGradient(x, top, x, top + h);
-      falloff.addColorStop(0, '#1c251c2e');
-      falloff.addColorStop(.18, '#ffffff11');
-      falloff.addColorStop(.82, '#ffffff00');
-      falloff.addColorStop(1, '#1c251c38');
-      g.fillStyle = falloff;
-      g.fillRect(x, top, w, h);
-
-      g.strokeStyle = panel.safe ? '#303b272e' : '#50313d55';
-      g.lineWidth = Math.max(.8, h / 205);
+      g.lineJoin = g.lineCap = 'round';
       g.beginPath();
-      if (panel.kind === 'wall') {
-        for (let i = -5; i < 17; i += 1) {
-          g.moveTo(x + i * w / 9, top);
-          g.lineTo(x + i * w / 9 + h * .34, top + h);
+      const scale = w / panel.width;
+      for (const [from, to, y0, y1] of panel.strokes) {
+        g.moveTo(x + from * scale, top + y0 * h);
+        g.lineTo(x + to * scale, top + y1 * h);
+      }
+      g.lineWidth = Math.max(6, h * .049);
+      g.strokeStyle = '#fff1a8';
+      g.stroke();
+      g.lineWidth = Math.max(3, h * .025);
+      g.strokeStyle = ink;
+      g.stroke();
+      g.restore();
+    }
+
+    function mark(g, points, color, width = 2, fill) {
+      g.beginPath();
+      for (const [i, [x, y]] of points.entries()) {
+        if (i === 0) g.moveTo(x, y);
+        else g.lineTo(x, y);
+      }
+      if (fill) {
+        g.closePath();
+        g.fillStyle = fill;
+        g.fill();
+      }
+      g.strokeStyle = color;
+      g.lineWidth = width;
+      g.stroke();
+    }
+
+    function box(g, x, y, w, h, fill, frame = '#3a2b38') {
+      g.fillStyle = fill;
+      g.fillRect(x, y, w, h);
+      if (frame) {
+        g.strokeStyle = frame;
+        g.lineWidth = 1.5;
+        g.strokeRect(x, y, w, h);
+      }
+    }
+
+    function spot(g, x, y, radius, color) {
+      g.fillStyle = color;
+      g.beginPath();
+      g.arc(x, y, radius, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    function handbill(g, x, y, turn, paper, print) {
+      g.save();
+      g.translate(x, y);
+      g.rotate(turn);
+      box(g, -22, -27, 43, 54, paper);
+      box(g, -9, -31, 17, 7, '#e9ad55bc', null);
+      mark(g, [[-17, 17], [-13, 0], [0, 7], [7, -14], [16, 17]], '#352a3c', 1.5, print);
+      spot(g, -12, -13, 4, '#433246');
+      mark(g, [[-16, 21], [-5, 23], [13, 20]], '#463345');
+      g.restore();
+    }
+
+    const props = [
+      function entrance(g) {
+        mark(g, [[38, 212], [41, 51], [57, 34], [82, 38]], '#422d3d', 4);
+        spot(g, 83, 49, 25, '#fff2a76b');
+        mark(g, [[70, 44], [94, 42], [89, 61], [76, 62]], '#4a3846', 2, '#ffeb62');
+        handbill(g, 242, 105, -.15, '#ffe165', '#f44254');
+        handbill(g, 273, 124, .14, '#f79485', '#506ed3');
+      },
+      function feelings(g) {
+        box(g, 193, 59, 103, 83, '#fff7d8');
+        for (const [i, color] of ['#f3859d', '#6f88eb', '#ffdd49', '#92bc7a', '#fa7154'].entries()) {
+          spot(g, 207 + i * 17, 74 + i % 2 * 8, 4, color);
+          mark(g, [[207 + i * 17, 89], [209 + i * 17, 108], [215 + i * 17, 100]], color, 3);
         }
-      } else if (panel.kind === 'floor') {
-        for (let row = 1; row < 6; row += 1) {
-          const y = top + row * h / 6;
-          g.moveTo(x, y);
-          g.lineTo(x + w, y);
-          for (let col = 1; col < 6; col += 1) {
-            const xx = x + (col / 6 + (row % 2) * .06) * w;
-            g.moveTo(xx, y);
-            g.lineTo(xx, y + h / 6);
+        mark(g, [[207, 129], [228, 124], [253, 128], [278, 122]], '#4c367f');
+      },
+      function library(g) {
+        box(g, 206, 93, 78, 123, '#bd7666');
+        for (const y of [105, 141, 177]) {
+          box(g, 210, y + 23, 70, 4, '#553349', null);
+          for (const [i, color] of ['#f2d262', '#e87177', '#81a78a', '#7775c0', '#ffebbf'].entries()) {
+            box(g, 213 + i * 12, y + i % 2 * 3, 10, 23 - i % 2 * 3, color);
           }
         }
-      } else {
-        g.moveTo(x + w * .73, top);
-        g.lineTo(x + w * .73, top + h);
-        g.moveTo(x, top + h * .83);
-        g.lineTo(x + w, top + h * .83);
-      }
-      g.stroke();
+      },
+      function cards(g) {
+        spot(g, 244, 100, 64, '#7770c05c');
+        handbill(g, 222, 105, -.22, '#eb9fd2', '#4743ad');
+        handbill(g, 266, 105, .17, '#86a5f8', '#e95b61');
+        mark(g, [[220, 156], [230, 141], [248, 155], [268, 139], [287, 151]], '#5b4290', 4);
+      },
+      function bed(g) {
+        box(g, 26, 65, 5, 80, '#ff656e', null);
+        box(g, 287, 65, 5, 80, '#ff656e', null);
+        mark(g, [[44, 61], [99, 67], [158, 78], [225, 68], [271, 58]], '#463144');
+        for (const [i, color] of ['#ffe045', '#f271a3', '#7897e7', '#eb6655'].entries()) {
+          const x = 64 + i * 48;
+          mark(g, [[x, 65 + i % 2 * 9], [x + 22, 70 + i % 2 * 8], [x + 7, 92]], '#443348', 1.3, color);
+        }
+        box(g, 176, 179, 112, 38, '#713d63');
+        box(g, 178, 180, 34, 16, '#fef0d8');
+        box(g, 211, 178, 75, 22, '#f392a9');
+        mark(g, [[216, 187], [240, 192], [260, 185], [281, 191]], '#663078', 2);
+      },
+      function cafe(g) {
+        mark(g, [[205, 76], [282, 75], [282, 141]], '#5785ed', 5);
+        box(g, 190, 166, 104, 52, '#ac6375');
+        box(g, 186, 162, 112, 10, '#fac266');
+        box(g, 218, 144, 15, 18, '#fff2cc');
+        spot(g, 248, 192, 8, '#f5c752');
+        mark(g, [[225, 142], [220, 135], [229, 128]], '#624474');
+      },
+      function rest(g) {
+        box(g, 204, 84, 80, 5, '#ffeaa0', null);
+        spot(g, 244, 110, 54, '#fff0b148');
+        box(g, 205, 171, 80, 42, '#7d9a85');
+        box(g, 212, 167, 24, 17, '#f4be8b');
+        mark(g, [[213, 211], [208, 224], [275, 224], [271, 210]], '#463642', 2);
+      },
+      function mailbox(g) {
+        mark(g, [[273, 203], [273, 110]], '#53563c', 5);
+        box(g, 196, 91, 81, 58, '#cf2943');
+        box(g, 206, 106, 48, 6, '#442a3d', null);
+        mark(g, [[213, 97], [237, 75], [251, 97]], '#443443', 1.2, '#fff6ce');
+        box(g, 196, 205, 90, 4, '#b5e971', null);
+      },
+      function hall(g) {
+        mark(g, [[241, 201], [238, 110], [218, 85], [238, 133], [265, 96]], '#623f49', 5);
+        for (const [x, y, radius] of [[213, 74, 21], [245, 68, 24], [270, 90, 22], [236, 94, 25]]) {
+          spot(g, x, y, radius, '#799254');
+          spot(g, x + 6, y - 3, 2.6, '#ffe059');
+        }
+        box(g, 179, 188, 74, 27, '#6a81b2');
+        spot(g, 67, 213, 8, '#f26761');
+        spot(g, 279, 213, 8, '#85b982');
+      },
+    ];
 
-      g.fillStyle = '#31362f38';
-      for (let i = 0; i < 39; i += 1) {
-        const xx = ((i * 61 + panel.index * 47) % 997) / 997;
-        const yy = ((i * 73 + panel.index * 131) % 491) / 491;
-        g.fillRect(x + xx * w, top + yy * h, 1.4, 1.4);
-      }
-      if (panel.safe && panel.kind === 'paper') {
-        g.fillStyle = '#eee16a';
-        g.save();
-        g.translate(x + w * .16, top + h * .08);
-        g.rotate(-.17);
-        g.fillRect(-14, -6, 42, 11);
-        g.restore();
-      }
-      if (details) {
-        const label = panel.kind === 'paper' ? '가벽' : panel.kind === 'floor' ? '장판' : '진짜 벽';
-        g.fillStyle = panel.safe ? '#3b4535' : '#592f42';
+    function paintMaterial(g, panel, w, h) {
+      const outline = '#463043';
+      g.save();
+      g.scale(w / 320, h / 240);
+      g.lineCap = g.lineJoin = 'round';
+      if (!panel.safe) {
+        box(g, 0, 0, 320, 240, '#4b3346', null);
+        for (let y = 25; y < 239; y += 23) {
+          for (let x = y % 2 ? -21 : 0; x < 320; x += 61) box(g, x, y, 59, 21, '#573c50', null);
+        }
+        for (let x = -8; x < 320; x += 45) {
+          mark(g, [[x, 0], [x + 8, 0], [x + 36, 15], [x + 25, 15]], '#e0ad58', 1, '#e0ad58');
+        }
         g.textAlign = 'center';
         g.textBaseline = 'middle';
-        g.font = '750 25px Pretendard, "Apple SD Gothic Neo", sans-serif';
-        g.fillText(label, x + w / 2, top + h * .21, Math.max(10, w - 14));
-      }
-
-      if (panel.strokes.length) {
-        g.lineWidth = Math.max(3.1, h * .029);
-        g.strokeStyle = pen;
-        g.lineCap = 'round';
-        g.beginPath();
-        const scale = w / panel.width;
-        for (const [from, to, y0, y1] of panel.strokes) {
-          g.moveTo(x + from * scale, top + y0 * h);
-          g.lineTo(x + to * scale, top + y1 * h);
+        g.fillStyle = '#ffe2d2';
+        g.font = '750 26px "Apple SD Gothic Neo", sans-serif';
+        g.fillText('진짜 벽', 160, 85, 258);
+        spot(g, 160, 128, 18, '#f7a598');
+        mark(g, [[150, 118], [170, 138]], '#572a40', 4);
+        mark(g, [[170, 118], [150, 138]], '#572a40', 4);
+      } else {
+        const index = room(panel);
+        const floor = panel.kind === 'floor';
+        const wall = ['#f0c483', '#ffd995', '#e5b57f', '#c8b2dd', '#f7c3bd', '#e6cead', '#e2d5a9', '#f3caa2', '#ded6a3'][index];
+        box(g, 0, 0, 320, 240, wall, null);
+        box(g, 0, 194, 320, 46, floor ? '#d59581' : '#b78b6d', null);
+        box(g, 0, 189, 320, 5, '#784c58', null);
+        for (let x = 0; x < 360; x += 36) mark(g, [[x, 194], [x - 14, 240]], '#58434477', 1.1);
+        mark(g, [[0, 214], [320, 214]], '#58434477', 1);
+        for (let i = 0; i < 52; i += 1) {
+          const x = (i * 61 + panel.index * 47) % 319;
+          const y = (i * 73 + panel.index * 131) % 187;
+          spot(g, x, y, i % 8 ? .8 : 1.5, '#71455755');
         }
-        g.stroke();
+        if (floor) {
+          for (let col = 0; col < 14; col += 1) {
+            const row = col % 2;
+            mark(g, [[col * 24, 218 + row * 10], [col * 24 + 24, 218 + row * 10], [col * 24 + 20, 228 + row * 10], [col * 24 - 4, 228 + row * 10]], outline, 1, '#3f304b');
+          }
+        } else {
+          mark(g, [[158, 20], [157, 188]], '#8a636548', 1.3);
+          for (const y of [43, 129, 173]) spot(g, 157, y, 1.7, '#724e54');
+        }
+        props[index](g);
+        mark(g, [[63, 152], [82, 137], [103, 149], [96, 165], [72, 164], [70, 147], [88, 143], [109, 152]], '#bc355c9c', 2.1);
+        mark(g, [[92, 181], [112, 168], [123, 177], [142, 156]], '#473c9288', 2.3);
+        mark(g, [[135, 162], [144, 154], [146, 163]], '#473c9288', 2.3);
+        g.save();
+        g.translate(99, 78);
+        g.rotate(-.055);
+        box(g, -39, -15, 78, 28, floor ? '#ffd978' : '#fff1ba', outline);
+        g.fillStyle = outline;
+        g.font = '760 18px "Apple SD Gothic Neo", sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(floor ? '장판' : '가벽', 0, 0);
+        box(g, -22, -18, 41, 5, '#d8444669', null);
+        g.restore();
       }
       g.restore();
-      g.fillStyle = '#252c21a3';
-      g.fillRect(x, top, 1.6, h);
+      box(g, 0, 0, 2.6, h, '#352638', null);
+      box(g, 3, 0, 1.1, h, panel.safe ? '#fff5c8aa' : '#e58d90', null);
     }
 
     function draw() {
       const width = canvas.width;
       const h = 328;
       ctx.setTransform(width / view, 0, 0, canvas.height / h, 0, 0);
-      ctx.fillStyle = '#363e30';
+      ctx.fillStyle = '#49354c';
       ctx.fillRect(0, 0, view, h);
       const mark = view * .25;
       const start = run.position - mark;
       const top = 28;
       const panelHeight = 269;
-      ctx.fillStyle = '#222820';
+      ctx.fillStyle = '#3e2e49';
       ctx.fillRect(0, top, view, panelHeight);
       for (let index = Math.max(0, run.index - 3); index < run.panels.length; index += 1) {
         const panel = run.panels[index];
@@ -358,10 +522,11 @@
         if (x + panel.width < 0) continue;
         paintPanel(ctx, panel, x, top, panelHeight, panel.width);
       }
-      ctx.fillStyle = '#20261e';
+      ctx.fillStyle = '#30223f';
       ctx.fillRect(0, 0, view, 26);
       ctx.fillRect(0, 298, view, 30);
-      ctx.strokeStyle = '#3138308a';
+      const approachingWall = run.active.safe && (run.active.end - run.position) / run.speed < .28;
+      ctx.strokeStyle = approachingWall ? '#8a2637' : '#4f3958a8';
       ctx.lineWidth = 1.2;
       ctx.setLineDash([5, 7]);
       ctx.beginPath();
@@ -372,7 +537,7 @@
 
       const drawing = (pointer !== null || key) && state === 'running';
       const y = top + panelHeight * clamp(height + Math.sin(run.position * .047) * .055 + Math.sin(run.position * .094) * .017, .15, .85);
-      const dot = run.crashed ? '#aa3156' : drawing ? pen : '#faffdf';
+      const dot = run.crashed ? '#e93f55' : drawing ? ink : '#fff8d5';
       ctx.fillStyle = dot;
       ctx.beginPath();
       ctx.arc(mark, y, drawing ? 6 : 5, 0, Math.PI * 2);
@@ -380,7 +545,7 @@
       ctx.strokeStyle = '#292737';
       ctx.lineWidth = 1.5;
       ctx.stroke();
-      ctx.fillStyle = run.active.safe ? '#e1fc72' : '#ff9bbc';
+      ctx.fillStyle = run.active.safe && !approachingWall ? '#ffe44c' : '#ffa5a7';
       ctx.beginPath();
       ctx.moveTo(mark - 7, 21);
       ctx.lineTo(mark + 7, 21);
@@ -392,10 +557,23 @@
         ctx.font = '750 20px Pretendard, "Apple SD Gothic Neo", sans-serif';
         ctx.fillText(run.combo + '칸 연속', view - 14, 320);
       }
-      const status = run.active.safe ? '낙서 가능' : '진짜 벽 · 손 떼기';
+      if (approachingWall) {
+        const edge = mark + run.active.end - run.position;
+        ctx.fillStyle = '#ffd7b2';
+        ctx.fillRect(edge - 2, top, 3, panelHeight);
+        ctx.fillStyle = '#af3a4b';
+        for (let y = top; y < top + panelHeight - 2; y += 13) ctx.fillRect(edge - 2, y, 3, 7);
+      }
+      const place = rooms[room(run.active)];
+      if (place !== previousPlace) {
+        el('place').textContent = place;
+        previousPlace = place;
+      }
+      const status = !run.active.safe ? '진짜 벽 · 손 떼기' : approachingWall ? '곧 진짜 벽' : '낙서 가능';
       if (status !== previousStatus) {
         el('signal').textContent = status;
         el('signal').classList.toggle('danger', !run.active.safe);
+        el('signal').classList.toggle('soon', approachingWall);
         previousStatus = status;
       }
     }
@@ -425,7 +603,8 @@
       pointer = null;
       key = false;
       newestScore = run.score;
-      const saved = saveRound(record, day, run.score, run.score > 0 ? thumbnail() : null);
+      const place = run.bestPanel ? rooms[room(run.bestPanel)] : undefined;
+      const saved = saveRound(record, day, run.score, run.score > 0 ? thumbnail() : null, place);
       record = saved.record;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(record)); }
       catch { storageFailed = true; }
@@ -500,12 +679,20 @@
       el('hold').setAttribute('aria-pressed', String(key));
     }
 
+    const blockNativeGesture = (event) => {
+      if (event.cancelable) event.preventDefault();
+    };
+    const gameArea = canvas.closest('.game');
+    gameArea.addEventListener('selectstart', blockNativeGesture);
+    gameArea.addEventListener('contextmenu', blockNativeGesture);
+    gameArea.addEventListener('dragstart', blockNativeGesture);
     for (const target of [canvas, el('hold')]) {
       target.addEventListener('pointerdown', press);
       target.addEventListener('pointerup', release);
       target.addEventListener('pointercancel', release);
       target.addEventListener('lostpointercapture', release);
-      target.addEventListener('contextmenu', (event) => event.preventDefault());
+      target.addEventListener('touchstart', blockNativeGesture, { passive: false });
+      target.addEventListener('touchmove', blockNativeGesture, { passive: false });
     }
     canvas.addEventListener('pointermove', (event) => {
       if (event.pointerId === pointer) setHeight(event);
