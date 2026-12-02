@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="미친마을의 가벽과 장판에만 낙서를 남기는 한 손 게임.">
+  <meta name="theme-color" content="#1c211e">
+  <title>가벽에만 낙서하세요 · 미친마을</title>
+  <style>
+    :root{color-scheme:dark;--base:#1c211e;--line:#455146;--ink:#f2f0e7;--muted:#c1c8bb;--lime:#e1fc72;--pink:#ff9bbc;--panel:#292f29}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 3% 0%,#333d2d 0,transparent 46%),var(--base);color:var(--ink);font:16px/1.55 "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+    button{font:inherit;cursor:pointer}
+    button:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+    button[hidden],[hidden]{display:none!important}
+    .shell{max-width:930px;margin:auto;padding:clamp(18px,4vw,46px) clamp(14px,3.8vw,30px) max(26px,env(safe-area-inset-bottom))}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:11px}
+    .brand{font-size:15px;letter-spacing:.13em;font-weight:800}
+    .date{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+    .intro{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:21px 0 19px}
+    h1{font-size:clamp(2.08rem,6vw,4rem);letter-spacing:-.065em;line-height:1.02;margin:0;font-weight:820}
+    h1 span{display:inline-block;color:var(--lime)}
+    .intro p{font-size:15px;line-height:1.5;margin:0 0 2px;color:var(--muted);flex:none}
+    .game{overflow:hidden;border:1px solid #667064;border-radius:12px;background:#171b18}
+    .scorebar{display:grid;grid-template-columns:repeat(3,1fr);margin:0;background:var(--panel);border-bottom:1px solid var(--line)}
+    .scorebar div{padding:9px clamp(10px,2vw,19px) 10px;min-width:0}
+    .scorebar div+div{border-left:1px solid var(--line)}
+    dt{color:var(--muted);font-size:14px}
+    dd{margin:0;font-weight:760;font-size:clamp(1.16rem,4vw,1.62rem);line-height:1.23;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .scorebar div:first-child dd{color:var(--lime)}
+    .board{position:relative;overflow:hidden;background:#adb398;isolation:isolate}
+    canvas#board{display:block;width:100%;height:clamp(235px,42vw,356px);touch-action:none;user-select:none;cursor:crosshair}
+    .signal{position:absolute;z-index:2;left:12px;top:11px;padding:4px 10px 5px;border:1px solid #272c20;border-radius:4px;background:var(--lime);color:#16200c;font-size:14px;font-weight:780;pointer-events:none}
+    .signal.danger{background:var(--pink);color:#381422}
+    .overlay{position:absolute;z-index:3;inset:0;display:grid;place-items:center;padding:15px;background:#181d1882;text-align:center}
+    .notice{display:grid;justify-items:center;gap:9px;width:min(100%,365px);padding:15px 17px 17px;background:#1d241dee;border:1px solid #a0aa8c;border-radius:8px}
+    .notice strong{font-size:clamp(1.45rem,5vw,2.1rem);letter-spacing:-.04em;line-height:1.16}
+    .notice p{margin:0;color:var(--muted);font-size:15px}
+    .actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+    .action,.secondary{min-height:44px;border:1px solid transparent;border-radius:6px;padding:7px 17px;font-weight:750}
+    .action{background:var(--lime);color:#222b15}
+    .secondary{background:#313b31;border-color:#72816e;color:var(--ink)}
+    .controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:10px;background:var(--panel)}
+    .hold{min-height:52px;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid #83917a;border-radius:6px;color:var(--ink);background:#394538;font-weight:780;letter-spacing:.015em}
+    .hold[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:#242d15}
+    .hold:disabled{color:#e0e5d8;opacity:.72;cursor:default}
+    .finish{padding:6px 12px}
+    .help{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:9px 1px 0}
+    .help span:first-child{color:var(--ink)}
+    details{margin-top:17px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    summary{padding:10px 1px;cursor:pointer;font-weight:720;min-height:44px}
+    .entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:9px;padding:0 0 12px;margin:0;list-style:none}
+    .entries li{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+    .entries img{width:100%;aspect-ratio:2/1;object-fit:cover;display:block;background:#979b82}
+    .entries p{margin:0;padding:7px 9px;font-size:14px;color:var(--muted)}
+    .empty{margin:0 0 12px;color:var(--muted);font-size:14px}
+    footer{margin-top:12px;color:var(--muted);font-size:13px}
+    .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:560px){.intro{display:block;margin:16px 0 14px}.intro p{margin-top:7px}.game{border-radius:8px}.help{gap:2px 10px}.notice{padding:13px 10px}.intro p,.help{font-size:14px}}
+    @media(max-height:560px) and (orientation:landscape){canvas#board{height:205px}.shell{padding-top:10px}.intro{margin:8px 0 10px}h1{font-size:2rem}.intro p{font-size:14px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">미친마을</div>
+      <div class="date" id="course-date"></div>
+    </header>
+    <div class="intro">
+      <h1><span>가벽에만</span> 낙서하세요</h1>
+      <p>가벽과 장판엔 낙서해도 돼요.</p>
+    </div>
+    <section class="game" aria-label="낙서 게임">
+      <dl class="scorebar">
+        <div><dt>이번 점수</dt><dd id="score">0</dd></div>
+        <div><dt>오늘 최고</dt><dd id="best">0</dd></div>
+        <div><dt>누적 점수</dt><dd id="total">0</dd></div>
+      </dl>
+      <div class="board">
+        <canvas id="board" aria-label="가벽과 장판이 오른쪽에서 왼쪽으로 움직이는 낙서판"></canvas>
+        <div class="signal" id="signal" aria-hidden="true">낙서 가능</div>
+        <div class="overlay" id="overlay">
+          <div class="notice">
+            <strong id="result-title">손가락으로 낙서하기</strong>
+            <p id="result-line">누르면 그리고, 떼면 멈춰요.<br>진짜 벽을 칠하면 그 판이 끝나요.</p>
+            <div class="actions">
+              <button class="action" id="start" type="button">시작</button>
+              <button class="secondary" id="share" type="button" hidden>점수 공유</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="hold" id="hold" type="button" aria-pressed="false" disabled>꾹 눌러 낙서</button>
+        <button class="secondary finish" id="finish" type="button" hidden>판 끝내기</button>
+      </div>
+    </section>
+    <div class="help">
+      <span>한 칸의 절반 이상을 칠하면 연속 보너스</span>
+      <span>키보드 <kbd>Space</kbd>로 낙서</span>
+    </div>
+    <details id="archive">
+      <summary id="archive-title">낙서 기록</summary>
+      <p class="empty" id="empty">첫 낙서를 남겨보세요.</p>
+      <ul class="entries" id="entries"></ul>
+    </details>
+    <footer>제작 Codex · 〈미친마을 사용설명서〉에서 착안</footer>
+    <div class="visually-hidden" role="status" id="announcement"></div>
+  </main>
+  <script id="engine">
+    const STORAGE_KEY = 'michinmaeul.gabyeok.v1';
+    const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+
+    function kstDay(time = Date.now()) {
+      return new Date(time + 9 * 3600000).toISOString().slice(0, 10);
+    }
+
+    function seeded(day) {
+      let seed = Number(day.replaceAll('-', '')) >>> 0;
+      return () => {
+        seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+    }
+
+    class Run {
+      constructor(day) {
+        this.day = day;
+        this.random = seeded(day);
+        this.position = 65;
+        this.points = 0;
+        this.combo = 0;
+        this.panels = [];
+        this.index = 0;
+        this.bestPanel = null;
+        this.crashed = false;
+        this.extend(1400);
+      }
+
+      get score() { return Math.floor(this.points); }
+      get active() { return this.panels[this.index]; }
+      get speed() { return Math.min(510, 172 + (this.position - 65) * .028); }
+
+      extend(limit) {
+        let end = this.panels.at(-1)?.end ?? 0;
+        while (end < limit) {
+          const index = this.panels.length;
+          const safe = index % 2 === 0;
+          const hard = clamp((index - 4) / 28, 0, 1);
+          const random = this.random();
+          const width = index === 0 ? 410 : safe ? 248 + random * 220 - hard * 66 : 82 + random * 115;
+          const kind = !safe ? 'wall' : index > 0 && index % 4 === 2 ? 'floor' : 'paper';
+          this.panels.push({ start: end, end: end + width, width, safe, kind, index, painted: 0, strokes: [] });
+          end += width;
+        }
+      }
+
+      step(seconds, ink, height) {
+        if (this.crashed) return;
+        const target = this.position + this.speed * seconds;
+        this.extend(target + 1100);
+        while (this.position < target) {
+          const panel = this.active;
+          if (ink && !panel.safe) {
+            this.crashed = true;
+            return;
+          }
+          const edge = Math.min(target, panel.end);
+          if (ink) {
+            const length = edge - this.position;
+            const curve = (x) => clamp(height + Math.sin(x * .047) * .055 + Math.sin(x * .094) * .017, .15, .85);
+            panel.strokes.push([this.position - panel.start, edge - panel.start, curve(this.position), curve(edge)]);
+            panel.painted += length;
+            this.points += length * (.21 + .055 * this.combo);
+            if (!this.bestPanel || panel.painted > this.bestPanel.painted) this.bestPanel = panel;
+          }
+          this.position = edge;
+          if (edge === panel.end) {
+            if (panel.safe) {
+              if (panel.painted >= panel.width * .5) {
+                this.combo = Math.min(6, this.combo + 1);
+                this.points += 30 * this.combo;
+              } else {
+                this.combo = 0;
+              }
+            }
+            this.index += 1;
+            if (ink && !this.active.safe) this.crashed = true;
+            if (this.crashed) return;
+          }
+        }
+      }
+    }
+
+    function saveRound(record, day, score, thumbnail) {
+      const best = Math.max(record.daily[day] ?? 0, score);
+      if (score <= 0) return { record, best };
+      const daily = Object.fromEntries(Object.entries({ ...record.daily, [day]: best }).sort().slice(-60));
+      const drawings = thumbnail ? [{ day, score, thumbnail }, ...record.drawings].slice(0, 8) : record.drawings;
+      return { record: { daily, total: record.total + score, drawings }, best };
+    }
+  </script>
+  <script id="game">
+    const el = (id) => document.getElementById(id);
+    const canvas = el('board');
+    const ctx = canvas.getContext('2d');
+    const day = kstDay();
+    const fmt = new Intl.NumberFormat('ko-KR');
+    const colors = { paper: '#dfdfad', floor: '#8e9d77', wall: '#a99091' };
+    const pen = '#41358b';
+    let record = loadRecord();
+    let run = new Run(day);
+    let state = 'ready';
+    let lastTime = 0;
+    let pointer = null;
+    let key = false;
+    let height = .56;
+    let view = 760;
+    let animation = 0;
+    let newestScore = 0;
+    let previousStatus = '';
+    let lastShownScore = -1;
+    let storageFailed = false;
+    el('course-date').textContent = '오늘의 길 ' + day.slice(5).replace('-', '.');
+
+    function loadRecord() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && Number.isFinite(saved.total) && saved.total >= 0 && saved.daily && Array.isArray(saved.drawings)) return saved;
+      } catch {}
+      return { daily: {}, total: 0, drawings: [] };
+    }
+
+    function updateHud() {
+      if (lastShownScore !== run.score) {
+        lastShownScore = run.score;
+        el('score').textContent = fmt.format(run.score);
+      }
+      el('best').textContent = fmt.format(record.daily[day] ?? 0);
+      el('total').textContent = fmt.format(record.total);
+    }
+
+    function updateArchive() {
+      el('entries').replaceChildren();
+      el('archive-title').textContent = '낙서 기록 · ' + record.drawings.length;
+      el('empty').hidden = record.drawings.length > 0;
+      for (const drawing of record.drawings) {
+        if (!drawing.thumbnail?.startsWith('data:image/png;base64,')) continue;
+        const item = document.createElement('li');
+        const image = document.createElement('img');
+        const caption = document.createElement('p');
+        image.src = drawing.thumbnail;
+        image.alt = '가벽에 남긴 낙서';
+        caption.textContent = drawing.day + ' · ' + fmt.format(drawing.score) + '점';
+        item.append(image, caption);
+        el('entries').append(item);
+      }
+    }
+
+    function paintPanel(g, panel, x, top, h, w, details = true) {
+      g.fillStyle = colors[panel.kind];
+      g.fillRect(x, top, w + .5, h);
+      g.save();
+      g.beginPath();
+      g.rect(x, top, w, h);
+      g.clip();
+      const falloff = g.createLinearGradient(x, top, x, top + h);
+      falloff.addColorStop(0, '#1c251c2e');
+      falloff.addColorStop(.18, '#ffffff11');
+      falloff.addColorStop(.82, '#ffffff00');
+      falloff.addColorStop(1, '#1c251c38');
+      g.fillStyle = falloff;
+      g.fillRect(x, top, w, h);
+
+      g.strokeStyle = panel.safe ? '#303b272e' : '#50313d55';
+      g.lineWidth = Math.max(.8, h / 205);
+      g.beginPath();
+      if (panel.kind === 'wall') {
+        for (let i = -5; i < 17; i += 1) {
+          g.moveTo(x + i * w / 9, top);
+          g.lineTo(x + i * w / 9 + h * .34, top + h);
+        }
+      } else if (panel.kind === 'floor') {
+        for (let row = 1; row < 6; row += 1) {
+          const y = top + row * h / 6;
+          g.moveTo(x, y);
+          g.lineTo(x + w, y);
+          for (let col = 1; col < 6; col += 1) {
+            const xx = x + (col / 6 + (row % 2) * .06) * w;
+            g.moveTo(xx, y);
+            g.lineTo(xx, y + h / 6);
+          }
+        }
+      } else {
+        g.moveTo(x + w * .73, top);
+        g.lineTo(x + w * .73, top + h);
+        g.moveTo(x, top + h * .83);
+        g.lineTo(x + w, top + h * .83);
+      }
+      g.stroke();
+
+      g.fillStyle = '#31362f38';
+      for (let i = 0; i < 39; i += 1) {
+        const xx = ((i * 61 + panel.index * 47) % 997) / 997;
+        const yy = ((i * 73 + panel.index * 131) % 491) / 491;
+        g.fillRect(x + xx * w, top + yy * h, 1.4, 1.4);
+      }
+      if (panel.safe && panel.kind === 'paper') {
+        g.fillStyle = '#eee16a';
+        g.save();
+        g.translate(x + w * .16, top + h * .08);
+        g.rotate(-.17);
+        g.fillRect(-14, -6, 42, 11);
+        g.restore();
+      }
+      if (details) {
+        const label = panel.kind === 'paper' ? '가벽' : panel.kind === 'floor' ? '장판' : '진짜 벽';
+        g.fillStyle = panel.safe ? '#3b4535' : '#592f42';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.font = '750 25px Pretendard, "Apple SD Gothic Neo", sans-serif';
+        g.fillText(label, x + w / 2, top + h * .21, Math.max(10, w - 14));
+      }
+
+      if (panel.strokes.length) {
+        g.lineWidth = Math.max(3.1, h * .029);
+        g.strokeStyle = pen;
+        g.lineCap = 'round';
+        g.beginPath();
+        const scale = w / panel.width;
+        for (const [from, to, y0, y1] of panel.strokes) {
+          g.moveTo(x + from * scale, top + y0 * h);
+          g.lineTo(x + to * scale, top + y1 * h);
+        }
+        g.stroke();
+      }
+      g.restore();
+      g.fillStyle = '#252c21a3';
+      g.fillRect(x, top, 1.6, h);
+    }
+
+    function draw() {
+      const width = canvas.width;
+      const h = 328;
+      ctx.setTransform(width / view, 0, 0, canvas.height / h, 0, 0);
+      ctx.fillStyle = '#363e30';
+      ctx.fillRect(0, 0, view, h);
+      const mark = view * .25;
+      const start = run.position - mark;
+      const top = 28;
+      const panelHeight = 269;
+      ctx.fillStyle = '#222820';
+      ctx.fillRect(0, top, view, panelHeight);
+      for (let index = Math.max(0, run.index - 3); index < run.panels.length; index += 1) {
+        const panel = run.panels[index];
+        const x = panel.start - start;
+        if (x > view) break;
+        if (x + panel.width < 0) continue;
+        paintPanel(ctx, panel, x, top, panelHeight, panel.width);
+      }
+      ctx.fillStyle = '#20261e';
+      ctx.fillRect(0, 0, view, 26);
+      ctx.fillRect(0, 298, view, 30);
+      ctx.strokeStyle = '#3138308a';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([5, 7]);
+      ctx.beginPath();
+      ctx.moveTo(mark, top);
+      ctx.lineTo(mark, 298);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const drawing = (pointer !== null || key) && state === 'running';
+      const y = top + panelHeight * clamp(height + Math.sin(run.position * .047) * .055 + Math.sin(run.position * .094) * .017, .15, .85);
+      const dot = run.crashed ? '#aa3156' : drawing ? pen : '#faffdf';
+      ctx.fillStyle = dot;
+      ctx.beginPath();
+      ctx.arc(mark, y, drawing ? 6 : 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#292737';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = run.active.safe ? '#e1fc72' : '#ff9bbc';
+      ctx.beginPath();
+      ctx.moveTo(mark - 7, 21);
+      ctx.lineTo(mark + 7, 21);
+      ctx.lineTo(mark, 31);
+      ctx.fill();
+      if (run.combo) {
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.font = '750 20px Pretendard, "Apple SD Gothic Neo", sans-serif';
+        ctx.fillText(run.combo + '칸 연속', view - 14, 320);
+      }
+      const status = run.active.safe ? '낙서 가능' : '진짜 벽 · 손 떼기';
+      if (status !== previousStatus) {
+        el('signal').textContent = status;
+        el('signal').classList.toggle('danger', !run.active.safe);
+        previousStatus = status;
+      }
+    }
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      const scale = Math.min(devicePixelRatio || 1, 2);
+      view = clamp(rect.width * 1.12, 470, 830);
+      canvas.width = Math.round(rect.width * scale);
+      canvas.height = Math.round(rect.height * scale);
+      draw();
+    }
+
+    function thumbnail() {
+      if (!run.bestPanel) return null;
+      const card = document.createElement('canvas');
+      card.width = 252;
+      card.height = 126;
+      paintPanel(card.getContext('2d'), run.bestPanel, 0, 0, 126, 252, false);
+      return card.toDataURL('image/png');
+    }
+
+    function finish(reason) {
+      if (state !== 'running') return;
+      state = 'over';
+      cancelAnimationFrame(animation);
+      pointer = null;
+      key = false;
+      newestScore = run.score;
+      const saved = saveRound(record, day, run.score, run.score > 0 ? thumbnail() : null);
+      record = saved.record;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(record)); }
+      catch { storageFailed = true; }
+      updateHud();
+      updateArchive();
+      el('hold').disabled = true;
+      el('hold').setAttribute('aria-pressed', 'false');
+      el('finish').hidden = true;
+      el('result-title').textContent = reason === 'wall' ? '진짜 벽에 그렸어요!' : '이번 낙서 끝';
+      el('result-line').textContent = fmt.format(newestScore) + '점 · 오늘 최고 ' + fmt.format(saved.best) + '점' + (storageFailed ? ' · 이번 탭에서만 저장됨' : '');
+      el('start').textContent = '다시 하기';
+      el('share').hidden = newestScore === 0 || !(navigator.share || navigator.clipboard?.writeText);
+      el('overlay').hidden = false;
+      el('announcement').textContent = el('result-title').textContent + ' ' + el('result-line').textContent;
+      draw();
+      el('start').focus({ preventScroll: true });
+    }
+
+    function advance(now) {
+      if (state !== 'running') return;
+      const delta = clamp((now - lastTime) / 1000, 0, .045);
+      lastTime = now;
+      run.step(delta, pointer !== null || key, height);
+      if (run.crashed) finish('wall');
+    }
+
+    function tick(now) {
+      advance(now);
+      if (state === 'running') {
+        if (lastShownScore !== run.score) {
+          lastShownScore = run.score;
+          el('score').textContent = fmt.format(run.score);
+        }
+        draw();
+        animation = requestAnimationFrame(tick);
+      }
+    }
+
+    function start() {
+      run = new Run(day);
+      height = .56;
+      state = 'running';
+      el('overlay').hidden = true;
+      el('finish').hidden = false;
+      el('hold').disabled = false;
+      el('hold').focus({ preventScroll: true });
+      updateHud();
+      lastTime = performance.now();
+      animation = requestAnimationFrame(tick);
+    }
+
+    function setHeight(event) {
+      const box = canvas.getBoundingClientRect();
+      height = clamp((event.clientY - box.top) / box.height, .16, .84);
+    }
+
+    function press(event) {
+      if (state !== 'running' || pointer !== null || event.button !== 0) return;
+      event.preventDefault();
+      advance(performance.now());
+      if (state !== 'running') return;
+      pointer = event.pointerId;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      if (event.currentTarget === canvas) setHeight(event);
+      el('hold').setAttribute('aria-pressed', 'true');
+    }
+
+    function release(event) {
+      if (pointer !== event.pointerId) return;
+      advance(performance.now());
+      pointer = null;
+      el('hold').setAttribute('aria-pressed', String(key));
+    }
+
+    for (const target of [canvas, el('hold')]) {
+      target.addEventListener('pointerdown', press);
+      target.addEventListener('pointerup', release);
+      target.addEventListener('pointercancel', release);
+      target.addEventListener('lostpointercapture', release);
+      target.addEventListener('contextmenu', (event) => event.preventDefault());
+    }
+    canvas.addEventListener('pointermove', (event) => {
+      if (event.pointerId === pointer) setHeight(event);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (state !== 'running' || event.code !== 'Space' || event.target.closest?.('button:not(#hold), summary')) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      advance(performance.now());
+      if (state !== 'running') return;
+      key = true;
+      el('hold').setAttribute('aria-pressed', 'true');
+    });
+    document.addEventListener('keyup', (event) => {
+      if (event.code !== 'Space' || !key) return;
+      advance(performance.now());
+      key = false;
+      el('hold').setAttribute('aria-pressed', String(pointer !== null));
+    });
+    function resetInput() {
+      pointer = null;
+      key = false;
+      lastTime = performance.now();
+      el('hold').setAttribute('aria-pressed', 'false');
+    }
+    window.addEventListener('blur', resetInput);
+    document.addEventListener('visibilitychange', resetInput);
+    el('start').addEventListener('click', start);
+    el('finish').addEventListener('click', () => {
+      advance(performance.now());
+      finish('voluntary');
+    });
+    el('share').addEventListener('click', async () => {
+      const line = '가벽에만 낙서하세요 · ' + day + ' · ' + fmt.format(newestScore) + '점';
+      const url = location.protocol.startsWith('http') ? location.href : '';
+      try {
+        if (navigator.share) await navigator.share({ title: '가벽에만 낙서하세요', text: line, ...(url ? { url } : {}) });
+        else {
+          await navigator.clipboard.writeText(url ? line + '\n' + url : line);
+          el('share').textContent = '복사됨';
+          setTimeout(() => { el('share').textContent = '점수 공유'; }, 1400);
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError') el('announcement').textContent = '이 브라우저에서 공유할 수 없어요.';
+      }
+    });
+    new ResizeObserver(resize).observe(canvas);
+    updateHud();
+    updateArchive();
+    resize();
+  </script>
+</body>
+</html>
