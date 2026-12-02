@@ -7,122 +7,135 @@
   <meta name="theme-color" content="#fbefcf">
   <title>가벽에만 낙서하세요 · 미친마을</title>
   <style>
-    :root{color-scheme:light;--base:#fbefcf;--line:#332736;--ink:#28202c;--muted:#5c4759;--yellow:#ffe44c;--red:#db242d;--plum:#31233c;--panel:#fff7e6}
+    :root{color-scheme:light;--base:#f7efdc;--line:#392d39;--ink:#2e2430;--muted:#5c4759;--yellow:#f5d86c;--red:#ae343d;--plum:#352940;--panel:#fffaeb}
     *{box-sizing:border-box}
-    body{margin:0;background:radial-gradient(ellipse at 78% 7%,#f8c8bd70 0,transparent 43%),radial-gradient(#a2515626 .6px,transparent .8px) 0 0/6px 6px,var(--base);color:var(--ink);font:16px/1.55 "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+    body{margin:0;min-height:100vh;background:var(--base);color:var(--ink);font:16px/1.5 "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
     button{font:inherit;cursor:pointer}
     button:focus-visible,summary:focus-visible{outline:3px solid #3265c7;outline-offset:3px}
     button[hidden],[hidden]{display:none!important}
-    .shell{max-width:930px;margin:auto;padding:clamp(18px,4vw,46px) clamp(14px,3.8vw,30px) max(26px,env(safe-area-inset-bottom))}
-    header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 2px 10px}
-    .brand{padding:3px 9px;background:var(--yellow);border:1.5px solid var(--line);box-shadow:2px 2px var(--plum);font-size:15px;letter-spacing:.09em;font-weight:800;transform:rotate(-2deg)}
-    .date{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
-    .intro{position:relative;isolation:isolate;display:flex;align-items:end;justify-content:space-between;gap:14px;margin:8px 0 16px;padding:18px 21px 21px;color:#fff9e5;background:#bd202c;border:2px solid var(--line);box-shadow:4px 4px var(--plum)}
-    .intro::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(166deg,#f4604f55 0 2px,transparent 3px 12px);clip-path:polygon(68% 0,100% 0,100% 100%,83% 100%)}
-    .intro::after{content:"";position:absolute;right:4%;bottom:-7px;width:75px;height:13px;background:var(--yellow);transform:rotate(-7deg);clip-path:polygon(4% 8%,98% 0,96% 93%,2% 100%)}
-    h1{font-size:clamp(2rem,6vw,3.72rem);letter-spacing:-.066em;line-height:1.07;margin:0;font-weight:840}
-    h1 span{display:inline-block;color:var(--yellow)}
-    .intro p{font-size:15px;line-height:1.5;margin:0 0 2px;color:#fff9e5;flex:none}
-    .game{overflow:hidden;border:2px solid var(--line);box-shadow:4px 4px var(--plum);background:var(--plum)}
+    .shell{max-width:845px;margin:auto;padding:clamp(18px,6vh,65px) clamp(12px,4vw,28px) max(20px,env(safe-area-inset-bottom))}
+    .game{overflow:hidden;border:1.5px solid var(--line);border-radius:9px;border-top:5px solid var(--red);box-shadow:3px 3px var(--plum);background:var(--plum)}
     .game,.game *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
     .scorebar{display:grid;grid-template-columns:repeat(3,1fr);margin:0;background:var(--panel);border-bottom:2px solid var(--line)}
-    .scorebar div{padding:9px clamp(10px,2vw,19px) 10px;min-width:0}
+    .scorebar div{display:flex;align-items:center;gap:8px;padding:10px clamp(8px,2vw,19px);min-width:0}
     .scorebar div+div{border-left:1px dashed #997d8d}
-    dt{color:var(--muted);font-size:14px}
-    dd{margin:0;font-weight:760;font-size:clamp(1.16rem,4vw,1.62rem);line-height:1.23;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-    .scorebar div:first-child{background:#ffea76}
+    dt{display:grid;place-items:center;color:var(--muted);flex:none}
+    dd{margin:0;font-weight:750;font-size:clamp(1.06rem,3.7vw,1.48rem);line-height:1.2;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .scorebar div:first-child{background:#f6e3a1}
     .scorebar div:first-child dd{color:#642831}
     .board{position:relative;overflow:hidden;background:#463246;isolation:isolate}
-    canvas#board{display:block;width:100%;height:clamp(235px,42vw,356px);touch-action:none;-webkit-tap-highlight-color:transparent;cursor:crosshair}
-    .signal,.place{position:absolute;z-index:2;top:9px;pointer-events:none;font-size:14px;font-weight:750}
-    .signal{left:9px;padding:4px 9px;border:1.5px solid var(--line);box-shadow:2px 2px var(--plum);background:var(--yellow);color:var(--ink)}
-    .signal.danger{background:#ffbcb8;color:#591929}
-    .signal.soon{background:#f9a55f;color:#492631}
-    .place{right:9px;padding:4px 8px;border:1px solid #ebd495;color:#fff5d8;background:#31233cec}
-    .overlay{position:absolute;z-index:3;inset:0;display:grid;place-items:center;padding:15px;background:#281d3c55;text-align:center}
-    .notice{position:relative;display:grid;justify-items:center;gap:9px;width:min(100%,345px);padding:16px 17px 17px;background:var(--panel);border:2px solid var(--line);box-shadow:5px 5px var(--plum);transform:rotate(-1.2deg)}
-    .notice::before{content:"";position:absolute;top:-7px;left:calc(50% - 23px);width:46px;height:12px;background:#ffe35ecf;transform:rotate(6deg)}
-    .notice strong{font-size:clamp(1.45rem,5vw,2.1rem);letter-spacing:-.04em;line-height:1.16}
-    .notice p{margin:0;color:var(--muted);font-size:15px}
+    canvas#board{display:block;width:100%;height:clamp(250px,48vw,380px);touch-action:none;-webkit-tap-highlight-color:transparent;cursor:crosshair}
+    .overlay{position:absolute;z-index:3;inset:0;display:grid;place-items:center;padding:14px;background:#281d3c51;text-align:center}
+    .notice{display:grid;justify-items:center;gap:10px;width:min(100%,310px);padding:12px 12px 13px;background:var(--panel);border:2px solid var(--line);border-radius:6px;box-shadow:4px 4px var(--plum)}
+    .examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%;padding:0;margin:0;list-style:none}
+    .examples li{position:relative;border:1px solid var(--line);background:var(--plum)}
+    .examples canvas{display:block;width:100%;height:auto}
+    .sample-mark{position:absolute;right:3px;bottom:3px;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--yellow);color:var(--ink);font:bold 15px/1 system-ui,sans-serif}
+    .sample-mark.stop{background:#ed6c74;color:#351523}
+    .result-mark{display:grid;place-items:center;width:36px;height:36px;border:1.5px solid var(--line);border-radius:50%;background:var(--yellow);font:750 23px/1 system-ui,sans-serif}
+    .result-mark.fail{background:#ed8388}
+    .result-score{font-size:clamp(1.75rem,7vw,2.6rem);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
     .actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-    .action,.secondary{min-height:44px;border:1.5px solid var(--line);border-radius:3px;padding:7px 16px;font-weight:750}
+    .action,.secondary{display:grid;place-items:center;min-height:44px;min-width:46px;border:1.5px solid var(--line);border-radius:3px;padding:6px 12px;font:750 23px/1 system-ui,sans-serif}
     .action{background:var(--yellow);color:var(--ink);box-shadow:2px 2px var(--plum)}
     .secondary{background:#f3d5e8;color:var(--ink)}
     .controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:8px;background:var(--plum)}
-    .deadline{grid-column:1/-1;display:flex;align-items:center;gap:9px;color:#fff1ce;font-size:14px}
+    .deadline{grid-column:1/-1;display:flex;align-items:center;gap:9px;color:#fff1ce}
     .deadline progress{flex:1;height:9px;appearance:none;border:0;background:#644a6a;accent-color:var(--yellow)}
     .deadline progress::-webkit-progress-bar{background:#644a6a}
     .deadline progress::-webkit-progress-value{background:var(--yellow)}
     .deadline progress::-moz-progress-bar{background:var(--yellow)}
     .deadline progress.low::-webkit-progress-value{background:#ff8583}
     .deadline progress.low::-moz-progress-bar{background:#ff8583}
-    .hold{min-height:52px;touch-action:none;-webkit-tap-highlight-color:transparent;border:1.5px solid #f5ce66;border-radius:3px;color:var(--ink);background:#ffdb45;font-weight:790;letter-spacing:.02em}
+    .hold{display:grid;place-items:center;min-height:54px;touch-action:none;-webkit-tap-highlight-color:transparent;border:1.5px solid #f5ce66;border-radius:3px;color:var(--ink);background:#ffdb45}
     .hold[aria-pressed="true"]{background:#ffd9e8;border-color:#ffd9e8;color:#431937}
     .hold:disabled{background:#ecd59d;color:#4d394b;cursor:default}
-    .finish{padding:6px 12px}
-    .help{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:13px 1px 0}
-    .help span:first-child{color:var(--ink)}
-    details{margin-top:17px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-    summary{padding:10px 1px;cursor:pointer;font-weight:720;min-height:44px}
+    .glyph{position:relative;display:inline-block;width:18px;height:18px;color:inherit;flex:none}
+    .glyph.pencil{background:currentColor;clip-path:polygon(81% 2%,98% 19%,30% 86%,8% 92%,13% 70%)}
+    .glyph.cup{background:currentColor;clip-path:polygon(22% 6%,78% 6%,78% 13%,99% 13%,91% 45%,66% 54%,57% 69%,57% 80%,74% 80%,74% 94%,26% 94%,26% 80%,43% 80%,43% 69%,34% 54%,9% 45%,1% 13%,22% 13%)}
+    .glyph.stack::before,.glyph.stack::after{content:"";position:absolute;width:11px;height:11px;border:1.5px solid currentColor;border-radius:1px}
+    .glyph.stack::before{left:5px;top:1px}
+    .glyph.stack::after{left:1px;top:5px;background:var(--panel)}
+    .glyph.clock{border:1.5px solid currentColor;border-radius:50%;width:14px;height:14px}
+    .glyph.clock::after{content:"";position:absolute;left:5px;top:2px;width:3px;height:4px;border-bottom:1.5px solid;border-left:1.5px solid}
+    .hold .glyph{width:29px;height:29px}
+    details{margin-top:13px;border-bottom:1px solid #cbb99c}
+    summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;min-height:44px;padding:6px 3px;font-weight:750;list-style:none}
+    summary::-webkit-details-marker{display:none}
+    summary::after{content:"";width:6px;height:6px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:0 5px 4px auto}
+    details[open] summary::after{transform:rotate(225deg);margin-bottom:0}
     .entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:9px;padding:0 0 12px;margin:0;list-style:none}
     .entries li{min-width:0;background:var(--panel);border:1px solid var(--line);box-shadow:2px 2px var(--plum);overflow:hidden}
     .entries img{width:100%;aspect-ratio:2/1;object-fit:cover;display:block;background:#979b82}
     .entries p{margin:0;padding:7px 9px;font-size:14px;color:var(--muted)}
     .empty{margin:0 0 12px;color:var(--muted);font-size:14px}
-    footer{margin-top:12px;color:var(--muted);font-size:13px}
+    .splash{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:22px;background:var(--base);text-align:center}
+    .title-card{position:relative;width:min(100%,440px);padding:clamp(27px,7vh,54px) 12px clamp(26px,6vh,50px);background:#fff7e6;border:1px solid #c4a38c;border-radius:3px;box-shadow:6px 7px #ab353d;transform:rotate(-2deg)}
+    .title-card::after{content:"";position:absolute;right:-13px;top:8px;width:68px;height:22px;transform:rotate(17deg);background:#ecd265cb;clip-path:polygon(1% 8%,98% 1%,96% 97%,2% 91%)}
+    .title-art{position:relative;width:90px;height:76px;margin:0 auto 17px;transform:rotate(5deg)}
+    .title-art .house{position:absolute;inset:2px 3px 4px;background:var(--red);clip-path:polygon(2% 35%,49% 4%,97% 34%,88% 41%,85% 95%,14% 92%,11% 42%)}
+    .title-art .house::before{content:"";position:absolute;inset:5px;background:#e8b075;clip-path:polygon(5% 38%,48% 8%,92% 36%,84% 44%,83% 94%,15% 90%,13% 45%)}
+    .title-art .house::after{content:"";position:absolute;left:33px;top:39px;width:4px;height:5px;border-radius:50%;background:var(--line);box-shadow:12px 1px var(--line)}
+    .title-art .tape{position:absolute;left:13px;top:30px;width:22px;height:7px;background:#f6d75f;transform:rotate(-25deg);clip-path:polygon(2% 4%,100% 0,94% 100%,0 94%)}
+    .title-art .dash,.title-art .dash::after{position:absolute;width:12px;height:2px;border-radius:4px;background:#735366;transform:rotate(-45deg)}
+    .title-art .dash{right:-4px;top:22px}
+    .title-art .dash::after{content:"";right:-4px;top:7px;transform:rotate(45deg)}
+    .title-kicker{margin:0 0 7px;color:#7d3842;font-size:14px;font-weight:650;letter-spacing:.2em}
+    .title-type{display:block;margin:0;color:var(--ink);font-size:clamp(2.2rem,10vw,4.2rem);font-weight:760;letter-spacing:-.07em;line-height:1.02}
+    .title-type em{display:inline-block;color:var(--red);font-style:normal}
+    @media(prefers-reduced-motion:no-preference){.title-card{animation:arrive .34s ease-out both}@keyframes arrive{from{opacity:0;transform:translateY(6px) rotate(-2deg)}to{opacity:1;transform:rotate(-2deg)}}}
     .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-    @media(max-width:560px){.intro{display:block;margin:5px 0 14px;padding:12px 12px 14px}.intro p{margin-top:5px}.help{gap:2px 10px}.notice{padding:13px 10px}.intro p,.help{font-size:14px}}
-    @media(max-height:560px) and (orientation:landscape){canvas#board{height:205px}.shell{padding-top:10px}.intro{margin:8px 0 10px}h1{font-size:2rem}.intro p{font-size:14px}}
+    @media(max-height:560px) and (orientation:landscape){canvas#board{height:205px}.shell{padding-top:10px}}
   </style>
 </head>
 <body>
-  <main class="shell">
-    <header>
-      <div class="brand">미친마을</div>
-      <div class="date" id="course-date"></div>
-    </header>
-    <div class="intro">
-      <h1><span>가벽에만</span> 낙서하세요</h1>
-      <p>가벽과 장판엔 낙서해도 돼요.</p>
+  <div class="splash" id="splash" role="img" aria-label="미친마을, 가벽에만 낙서하세요">
+    <div class="title-card" aria-hidden="true">
+      <div class="title-art"><span class="house"></span><span class="tape"></span><span class="dash"></span></div>
+      <p class="title-kicker">미친마을</p>
+      <strong class="title-type"><em>가벽에만</em><br>낙서하세요</strong>
     </div>
-    <section class="game" aria-label="낙서 게임">
+  </div>
+  <main class="shell" id="shell" inert>
+    <h1 class="visually-hidden">미친마을 · 가벽에만 낙서하세요</h1>
+    <p class="visually-hidden" id="rules">가벽이나 장판에서 누르면 낙서합니다. 진짜 벽이 오면 손을 떼세요. 3초 동안 낙서하지 않으면 끝납니다. 키보드는 스페이스를 누르세요.</p>
+    <section class="game" aria-label="낙서 게임" aria-describedby="rules">
       <dl class="scorebar">
-        <div><dt>이번 점수</dt><dd id="score">0</dd></div>
-        <div><dt>오늘 최고</dt><dd id="best">0</dd></div>
-        <div><dt>누적 점수</dt><dd id="total">0</dd></div>
+        <div><dt><span class="glyph pencil" aria-hidden="true"></span><span class="visually-hidden">이번 점수</span></dt><dd id="score">0</dd></div>
+        <div><dt><span class="glyph cup" aria-hidden="true"></span><span class="visually-hidden">오늘 최고</span></dt><dd id="best">0</dd></div>
+        <div><dt><span class="glyph stack" aria-hidden="true"></span><span class="visually-hidden">누적 점수</span></dt><dd id="total">0</dd></div>
       </dl>
       <div class="board">
         <canvas id="board" aria-label="가벽과 장판이 오른쪽에서 왼쪽으로 움직이는 낙서판"></canvas>
-        <div class="signal" id="signal" aria-hidden="true">낙서 가능</div>
-        <div class="place" id="place" aria-hidden="true">마을 입구</div>
         <div class="overlay" id="overlay">
           <div class="notice">
-            <strong id="result-title">손가락으로 낙서하기</strong>
-            <p id="result-line">누르면 낙서하고 시간이 차요.<br>진짜 벽 앞에선 손을 떼세요.</p>
+            <ul class="examples" id="examples" aria-hidden="true">
+              <li><canvas id="sample-paper" width="156" height="112"></canvas><span class="sample-mark">✓</span></li>
+              <li><canvas id="sample-floor" width="156" height="112"></canvas><span class="sample-mark">✓</span></li>
+              <li><canvas id="sample-wall" width="156" height="112"></canvas><span class="sample-mark stop">×</span></li>
+            </ul>
+            <span class="result-mark" id="result-mark" aria-hidden="true" hidden></span>
+            <strong class="result-score" id="result-score" aria-hidden="true" hidden>0</strong>
             <div class="actions">
-              <button class="action" id="start" type="button">시작</button>
-              <button class="secondary" id="share" type="button" hidden>점수 공유</button>
+              <button class="action" id="start" type="button" aria-label="시작"><span aria-hidden="true">▶</span></button>
+              <button class="secondary" id="share" type="button" aria-label="점수 공유" hidden><span aria-hidden="true">⇧</span></button>
             </div>
           </div>
         </div>
       </div>
       <div class="controls">
-        <div class="deadline"><label for="timer">낙서 시간</label><progress id="timer" max="3" value="3"></progress></div>
-        <button class="hold" id="hold" type="button" aria-pressed="false" disabled>꾹 눌러 낙서</button>
-        <button class="secondary finish" id="finish" type="button" hidden>판 끝내기</button>
+        <div class="deadline"><span class="glyph clock" aria-hidden="true"></span><progress id="timer" max="3" value="3" aria-label="낙서 시간"></progress></div>
+        <button class="hold" id="hold" type="button" aria-label="꾹 눌러 낙서" aria-pressed="false" disabled><span class="glyph pencil" aria-hidden="true"></span></button>
+        <button class="secondary finish" id="finish" type="button" aria-label="판 끝내기" hidden><span aria-hidden="true">■</span></button>
       </div>
     </section>
-    <div class="help">
-      <span>3초간 낙서하지 않으면 끝 · 한 칸의 절반을 칠하면 보너스</span>
-      <span>키보드 <kbd>Space</kbd>로 낙서</span>
-    </div>
     <details id="archive">
-      <summary id="archive-title">낙서 기록</summary>
-      <p class="empty" id="collection" hidden></p>
-      <p class="empty" id="empty">첫 낙서를 남겨보세요.</p>
+      <summary id="archive-title" aria-label="낙서 기록"><span class="glyph stack" aria-hidden="true"></span><span id="archive-count" aria-hidden="true">0</span></summary>
+      <p class="empty" id="collection" aria-label="낙서를 남긴 공간" hidden></p>
+      <p class="visually-hidden" id="empty">첫 낙서를 남겨보세요.</p>
       <ul class="entries" id="entries"></ul>
     </details>
-    <footer>제작 Codex · 〈미친마을〉 포스터와 사용설명서를 바탕으로 새로 그린 풍경</footer>
+    <footer class="visually-hidden">제작 Codex · 〈미친마을〉 포스터와 사용설명서를 바탕으로 새로 그린 풍경</footer>
     <div class="visually-hidden" role="status" id="announcement"></div>
   </main>
   <script id="engine">
@@ -257,11 +270,8 @@
     let view = 760;
     let animation = 0;
     let newestScore = 0;
-    let previousStatus = '';
-    let previousPlace = '';
     let lastShownScore = -1;
     let storageFailed = false;
-    el('course-date').textContent = '오늘의 길 ' + day.slice(5).replace('-', '.');
 
     function loadRecord() {
       try {
@@ -290,20 +300,21 @@
 
     function updateArchive() {
       el('entries').replaceChildren();
-      el('archive-title').textContent = '낙서 기록 · ' + record.drawings.length;
+      el('archive-count').textContent = record.drawings.length;
+      el('archive-title').setAttribute('aria-label', '낙서 기록 ' + record.drawings.length + '개');
       el('empty').hidden = record.drawings.length > 0;
       const collected = (record.places ?? []).filter((place) => rooms.includes(place));
       el('collection').hidden = collected.length === 0;
-      el('collection').textContent = '낙서를 남긴 공간 ' + collected.length + ' / ' + rooms.length;
+      el('collection').textContent = collected.length + ' / ' + rooms.length;
       for (const drawing of record.drawings) {
         if (!drawing.thumbnail?.startsWith('data:image/png;base64,')) continue;
         const item = document.createElement('li');
         const image = document.createElement('img');
         const caption = document.createElement('p');
         image.src = drawing.thumbnail;
-        image.alt = '가벽에 남긴 낙서';
-        caption.textContent = drawing.day + ' · ' + fmt.format(drawing.score) + '점';
-        if (typeof drawing.place === 'string') caption.append(document.createElement('br'), drawing.place);
+        image.alt = typeof drawing.place === 'string' ? drawing.place + '에 남긴 낙서' : '가벽에 남긴 낙서';
+        caption.textContent = fmt.format(drawing.score);
+        caption.title = drawing.day + (drawing.place ? ' · ' + drawing.place : '');
         item.append(image, caption);
         el('entries').append(item);
       }
@@ -515,63 +526,100 @@
       g.scale(w / 320, h / 240);
       g.lineCap = g.lineJoin = 'round';
       if (!panel.safe) {
-        box(g, 0, 0, 320, 240, '#4b3346', null);
-        for (let y = 25; y < 239; y += 23) {
-          for (let x = y % 2 ? -21 : 0; x < 320; x += 61) box(g, x, y, 59, 21, '#573c50', null);
+        box(g, 0, 0, 320, 240, '#3d3142', null);
+        for (let row = 0; row < 8; row += 1) {
+          for (let col = -1; col < 5; col += 1) {
+            const x = col * 71 + row % 2 * 35;
+            box(g, x, row * 31 + 2, 68, 27, (col + row) % 3 ? '#59505b' : '#67505c', null);
+          }
         }
-        for (let x = -8; x < 320; x += 45) {
-          mark(g, [[x, 0], [x + 8, 0], [x + 36, 15], [x + 25, 15]], '#e0ad58', 1, '#e0ad58');
+        for (const x of [8, 293]) {
+          box(g, x, 0, 19, 240, '#8b3e51', null);
+          for (let y = 0; y < 240; y += 39) mark(g, [[x, y], [x + 19, y + 12]], '#e58a85', 4);
         }
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.fillStyle = '#ffe2d2';
-        g.font = '750 26px "Apple SD Gothic Neo", sans-serif';
-        g.fillText('진짜 벽', 160, 85, 258);
-        spot(g, 160, 128, 18, '#f7a598');
-        mark(g, [[150, 118], [170, 138]], '#572a40', 4);
-        mark(g, [[170, 118], [150, 138]], '#572a40', 4);
+        spot(g, 160, 119, 31, '#f4a09e');
+        mark(g, [[147, 106], [173, 132]], '#502739', 7);
+        mark(g, [[173, 106], [147, 132]], '#502739', 7);
       } else {
         const index = room(panel);
         const floor = panel.kind === 'floor';
-        const wall = ['#f0c483', '#ffd995', '#e5b57f', '#c8b2dd', '#f7c3bd', '#e6cead', '#e2d5a9', '#f3caa2', '#ded6a3'][index];
-        box(g, 0, 0, 320, 240, wall, null);
-        box(g, 0, 194, 320, 46, floor ? '#d59581' : '#b78b6d', null);
-        box(g, 0, 189, 320, 5, '#784c58', null);
-        for (let x = 0; x < 360; x += 36) mark(g, [[x, 194], [x - 14, 240]], '#58434477', 1.1);
-        mark(g, [[0, 214], [320, 214]], '#58434477', 1);
-        for (let i = 0; i < 52; i += 1) {
-          const x = (i * 61 + panel.index * 47) % 319;
-          const y = (i * 73 + panel.index * 131) % 187;
-          spot(g, x, y, i % 8 ? .8 : 1.5, '#71455755');
-        }
-        if (floor) {
-          for (let col = 0; col < 14; col += 1) {
-            const row = col % 2;
-            mark(g, [[col * 24, 218 + row * 10], [col * 24 + 24, 218 + row * 10], [col * 24 + 20, 228 + row * 10], [col * 24 - 4, 228 + row * 10]], outline, 1, '#3f304b');
-          }
-        } else {
-          mark(g, [[158, 20], [157, 188]], '#8a636548', 1.3);
-          for (const y of [43, 129, 173]) spot(g, 157, y, 1.7, '#724e54');
-        }
-        props[index](g);
-        mark(g, [[63, 152], [82, 137], [103, 149], [96, 165], [72, 164], [70, 147], [88, 143], [109, 152]], '#bc355c9c', 2.1);
-        mark(g, [[92, 181], [112, 168], [123, 177], [142, 156]], '#473c9288', 2.3);
-        mark(g, [[135, 162], [144, 154], [146, 163]], '#473c9288', 2.3);
+        const roomTints = ['#a88478', '#a98a82', '#a18575', '#8d7895', '#aa8190', '#a58c8d', '#919287', '#9b8085', '#9a8d77'];
+        box(g, 0, 0, 320, 240, roomTints[index], null);
+        box(g, 0, 193, 320, 47, '#876b73', null);
+        box(g, 0, 189, 320, 4, '#604b58', null);
         g.save();
-        g.translate(99, 78);
-        g.rotate(-.055);
-        box(g, -39, -15, 78, 28, floor ? '#ffd978' : '#fff1ba', outline);
-        g.fillStyle = outline;
-        g.font = '760 18px "Apple SD Gothic Neo", sans-serif';
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.fillText(floor ? '장판' : '가벽', 0, 0);
-        box(g, -22, -18, 41, 5, '#d8444669', null);
+        g.globalAlpha = .52;
+        props[index](g);
         g.restore();
+        if (floor) {
+          const mat = [[42, 36], [279, 40], [300, 211], [23, 211]];
+          mark(g, [[42, 46], [285, 48], [305, 218], [29, 220]], '#534861', 2.5, '#534861');
+          mark(g, mat, '#41384e', 3, '#c4d8e8');
+          g.save();
+          g.beginPath();
+          for (const [i, [x, y]] of mat.entries()) i === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
+          g.closePath();
+          g.clip();
+          for (let row = 0; row < 8; row += 1) {
+            const y = 37 + row * 23;
+            for (let col = -1; col < 12; col += 1) {
+              if ((row + col) % 2) box(g, 37 + col * 25 + row * 1.4, y, 25, 23, '#93acc4', null);
+            }
+          }
+          g.restore();
+          mark(g, [[31, 199], [263, 199], [273, 185], [300, 201], [298, 216], [25, 215]], '#594962', 2, '#e5ebec');
+          mark(g, [[267, 205], [279, 195], [296, 202], [295, 211], [283, 211], [282, 205], [292, 205]], '#627991', 1.6);
+          for (const [x, y] of [[65, 73], [240, 167], [165, 118]]) spot(g, x, y, 4, '#ede6ce');
+        } else {
+          mark(g, [[54, 186], [56, 217], [82, 217], [79, 182]], outline, 2, '#a77762');
+          mark(g, [[218, 183], [225, 217], [249, 218], [243, 185]], outline, 2, '#a77762');
+          const plywood = [[38, 34], [260, 26], [278, 184], [46, 195]];
+          mark(g, plywood, '#57404a', 3, '#edc68b');
+          mark(g, [[262, 26], [270, 34], [288, 185], [278, 185]], '#57404a', 1.8, '#aa795f');
+          for (const [x, y] of [[52, 44], [247, 38], [60, 178], [263, 170]]) {
+            spot(g, x, y, 2.3, '#694b4b');
+          }
+          for (const [x, y] of [[73, 88], [121, 141], [209, 99], [146, 164]]) {
+            mark(g, [[x - 18, y + 1], [x - 3, y - 3], [x + 15, y], [x + 30, y - 2]], '#bd8a676f', 1.3);
+          }
+          mark(g, [[33, 41], [75, 28], [78, 40], [38, 54]], '#b94a4aab', 1, '#df7863');
+          mark(g, [[213, 182], [252, 171], [255, 182], [217, 192]], '#a88d5b77', 1, '#f1d871');
+          handbill(g, 215, 82, -.11, '#f8e4a2', '#b77495');
+          mark(g, [[83, 154], [95, 134], [108, 148], [102, 162], [88, 159], [89, 148], [111, 143]], '#ae526e8a', 2.2);
+          mark(g, [[188, 154], [184, 151], [197, 143], [202, 152], [191, 159], [188, 154]], '#695589', 1.5);
+        }
       }
       g.restore();
       box(g, 0, 0, 2.6, h, '#352638', null);
       box(g, 3, 0, 1.1, h, panel.safe ? '#fff5c8aa' : '#e58d90', null);
+    }
+
+    function drawExamples() {
+      for (const [index, kind] of ['paper', 'floor', 'wall'].entries()) {
+        const sample = el('sample-' + kind);
+        const g = sample.getContext('2d');
+        const safe = kind !== 'wall';
+        const example = { index: index * 2, kind, safe };
+        paintMaterial(g, example, sample.width, sample.height);
+        if (safe) {
+          paintStamp(g, 56, 60, .9, 0, 0);
+          paintStamp(g, 78, 64, .75, 1, 1);
+        }
+      }
+    }
+
+    function drawCursor(g, x, y, drawing, danger) {
+      g.save();
+      g.translate(x, y);
+      spot(g, 0, 0, 4, danger ? '#f08987' : drawing ? ink : '#fff9db');
+      g.translate(-13, -11);
+      g.rotate(-.62);
+      mark(g, [[-12,-7], [8,-7], [13,-3], [13,4], [8,8], [-12,8], [-16,4], [-16,-3]], '#4a354a', 1.7, danger ? '#efa49e' : '#f4d783');
+      mark(g, [[9,-6], [14,-3], [14,4], [9,7]], '#4a354a', 1.3, drawing ? ink : '#fff3d1');
+      spot(g, -8, -1, 1.1, '#4a354a');
+      spot(g, -3, -1, 1.1, '#4a354a');
+      mark(g, [[-7,2], [-5.5,3], [-4,2]], '#4a354a', .8);
+      g.restore();
     }
 
     function draw() {
@@ -608,14 +656,7 @@
 
       const drawing = (pointer !== null || key) && state === 'running';
       const y = top + panelHeight * clamp(height + Math.sin(run.position * .047) * .055 + Math.sin(run.position * .094) * .017, .15, .85);
-      const dot = run.crashed ? '#e93f55' : drawing ? ink : '#fff8d5';
-      ctx.fillStyle = dot;
-      ctx.beginPath();
-      ctx.arc(mark, y, drawing ? 6 : 5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#292737';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
+      drawCursor(ctx, mark, y, drawing, !run.active.safe);
       ctx.fillStyle = run.active.safe && !approachingWall ? '#ffe44c' : '#ffa5a7';
       ctx.beginPath();
       ctx.moveTo(mark - 7, 21);
@@ -626,7 +667,7 @@
         ctx.textAlign = 'right';
         ctx.textBaseline = 'bottom';
         ctx.font = '750 20px Pretendard, "Apple SD Gothic Neo", sans-serif';
-        ctx.fillText(run.combo + '칸 연속', view - 14, 320);
+        ctx.fillText('×' + run.combo, view - 14, 320);
       }
       if (approachingWall) {
         const edge = mark + run.active.end - run.position;
@@ -634,18 +675,6 @@
         ctx.fillRect(edge - 2, top, 3, panelHeight);
         ctx.fillStyle = '#af3a4b';
         for (let y = top; y < top + panelHeight - 2; y += 13) ctx.fillRect(edge - 2, y, 3, 7);
-      }
-      const place = rooms[room(run.active)];
-      if (place !== previousPlace) {
-        el('place').textContent = place;
-        previousPlace = place;
-      }
-      const status = !run.active.safe ? '진짜 벽 · 손 떼기' : approachingWall ? '곧 진짜 벽' : '낙서 가능';
-      if (status !== previousStatus) {
-        el('signal').textContent = status;
-        el('signal').classList.toggle('danger', !run.active.safe);
-        el('signal').classList.toggle('soon', approachingWall);
-        previousStatus = status;
       }
     }
 
@@ -684,12 +713,19 @@
       el('hold').disabled = true;
       el('hold').setAttribute('aria-pressed', 'false');
       el('finish').hidden = true;
-      el('result-title').textContent = reason === 'wall' ? '진짜 벽에 그렸어요!' : reason === 'time' ? '낙서 시간이 끝났어요!' : '이번 낙서 끝';
-      el('result-line').textContent = fmt.format(newestScore) + '점 · 오늘 최고 ' + fmt.format(saved.best) + '점' + (storageFailed ? ' · 이번 탭에서만 저장됨' : '');
-      el('start').textContent = '다시 하기';
+      const result = el('result-mark');
+      result.textContent = reason === 'wall' ? '×' : reason === 'time' ? '◷' : '✓';
+      result.classList.toggle('fail', reason !== 'voluntary');
+      result.hidden = false;
+      el('examples').hidden = true;
+      el('result-score').hidden = false;
+      el('result-score').textContent = fmt.format(newestScore);
+      el('start').setAttribute('aria-label', '다시 하기');
+      el('start').firstElementChild.textContent = '↻';
       el('share').hidden = newestScore === 0 || !(navigator.share || navigator.clipboard?.writeText);
       el('overlay').hidden = false;
-      el('announcement').textContent = el('result-title').textContent + ' ' + el('result-line').textContent;
+      const message = reason === 'wall' ? '진짜 벽에 그렸어요.' : reason === 'time' ? '낙서 시간이 끝났어요.' : '이번 낙서 끝.';
+      el('announcement').textContent = message + ' ' + fmt.format(newestScore) + '점. 오늘 최고 ' + fmt.format(saved.best) + '점.' + (storageFailed ? ' 이번 탭에서만 저장돼요.' : '');
       draw();
       el('start').focus({ preventScroll: true });
     }
@@ -805,8 +841,9 @@
         if (navigator.share) await navigator.share({ title: '가벽에만 낙서하세요', text: line, ...(url ? { url } : {}) });
         else {
           await navigator.clipboard.writeText(url ? line + '\n' + url : line);
-          el('share').textContent = '복사됨';
-          setTimeout(() => { el('share').textContent = '점수 공유'; }, 1400);
+          el('share').firstElementChild.textContent = '✓';
+          el('announcement').textContent = '점수를 복사했어요.';
+          setTimeout(() => { el('share').firstElementChild.textContent = '⇧'; }, 1400);
         }
       } catch (error) {
         if (error.name !== 'AbortError') el('announcement').textContent = '이 브라우저에서 공유할 수 없어요.';
@@ -815,7 +852,12 @@
     new ResizeObserver(resize).observe(canvas);
     updateHud();
     updateArchive();
+    drawExamples();
     resize();
+    setTimeout(() => {
+      el('splash').hidden = true;
+      el('shell').removeAttribute('inert');
+    }, 3000);
   </script>
 </body>
 </html>
